@@ -1,2 +1,5 @@
 node_modules/
 *.tmp.mjs
+
+# Python bytecode caches, made by any run; never source.
+__pycache__/
