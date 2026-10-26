@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en" class="crunk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UUI</title>
+<!-- UUI: a ui that is only a ui. His words, 26 Oct 2026: "Give u a ui. Call it UUI cuz that's funny and reference all
+     my gui work and all gui work that exists", "Has no use other than to just be a ui". Every control here keeps the
+     third state most controls already have (an indeterminate checkbox, a progress bar with no value, a busy button),
+     each card names where its control comes from, and every control is a witness that U's own why.js settles.
+     Papers and sizes from ChuuGUI's standard: usual, ink, crunk; targets 48 px; text whole on a 390 px screen. -->
+<style>
+:root{--paper:#f7d6e8;--ink:#120c14;--muted:#5a3d55;--rule:#2a1828;--accent:#ff4d2e;--sheet:#fffaf2;--one:#166046;--zero:#b42312;--u:#6b6372}
+.ink{--paper:#160e18;--ink:#f7e9f2;--muted:#c9a3be;--rule:#5a3d55;--accent:#ffd84a;--sheet:#1c1220;--one:#5dffb0;--zero:#ff6b5a;--u:#a79fb0}
+.crunk{--paper:#0a0a0c;--ink:#f4f1f8;--muted:#c3b1d6;--rule:#b44cff;--accent:#c6ff00;--sheet:#141018;--one:#c6ff00;--zero:#ff2d55;--u:#a79fb0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{margin:0;font-size:44px;letter-spacing:.02em}
+.lede{margin:4px 0 18px;color:var(--muted)}
+.papers{display:flex;gap:8px;margin:0 0 22px}
+button,.seg label{min-height:48px;min-width:48px;font:inherit;color:var(--ink);background:var(--sheet);border:2px solid var(--rule);border-radius:10px;padding:0 14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:#0a0a0c;border-color:var(--accent)}
+button:focus-visible,input:focus-visible,.seg label:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{background:var(--sheet);border:2px solid var(--rule);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:200px}
+.card h2{margin:0;font-size:19px;display:flex;justify-content:space-between;align-items:center}
+.face{font:700 18px/1 ui-monospace,Consolas,monospace;min-width:40px;text-align:center;padding:8px 0;border-radius:8px;border:2px solid currentColor}
+.f1{color:var(--one)}.f0{color:var(--zero)}.fu{color:var(--u)}
+.from{margin:auto 0 0;font-size:14px;color:var(--muted)}
+.stage{display:flex;align-items:center;gap:12px;min-height:56px}
+input[type=checkbox]{width:32px;height:32px;accent-color:var(--accent);cursor:pointer}
+.switch{width:96px;height:48px;border-radius:24px;position:relative;padding:0}
+.switch::after{content:"";position:absolute;top:6px;width:32px;height:32px;border-radius:50%;background:var(--ink);left:var(--knob,6px);transition:left .15s}
+.switch[data-face="1"]{--knob:56px;background:var(--one)}.switch[data-face="u"]{--knob:31px}
+.seg{display:flex;gap:6px}.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{display:flex;align-items:center;justify-content:center}
+.seg input:checked+span{font-weight:700}.seg label:has(input:checked){background:var(--accent);color:#0a0a0c;border-color:var(--accent)}
+progress{width:100%;height:18px;accent-color:var(--accent)}
+input[type=range]{width:100%;height:48px;accent-color:var(--accent)}
+.lamp{width:48px;height:48px;border-radius:50%;border:2px solid var(--rule);background:var(--u);box-shadow:0 0 18px var(--u)}
+.lamp[data-face="1"]{background:#3dffb0;box-shadow:0 0 18px #3dffb0}.lamp[data-face="0"]{background:#ff2d55;box-shadow:0 0 18px #ff2d55}
+.busy[aria-busy="true"]{opacity:.7}
+.settle{margin:22px 0 0;background:var(--sheet);border:2px solid var(--rule);border-radius:14px;padding:16px}
+.settle h2{margin:0 0 6px;font-size:22px;display:flex;gap:12px;align-items:center}
+.why{margin:0;color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>UUI</h1>
+<p class="lede">A ui that is only a ui. Every control in 1, 0 and u. It does nothing else.</p>
+<div class="papers" role="group" aria-label="Paper">
+  <button data-paper="usual" aria-pressed="false">Usual</button><button data-paper="ink" aria-pressed="false">Ink</button><button data-paper="crunk" aria-pressed="true">Crunk</button>
+</div>
+<div class="grid">
+  <section class="card" data-name="checkbox"><h2>Checkbox <span class="face fu">u</span></h2>
+    <div class="stage"><input type="checkbox" id="c1" aria-label="Checkbox: 1, 0 or u"><label for="c1">Tap to turn</label></div>
+    <p class="from">HTML's own checkbox. Its "indeterminate" state is u, built in since the nineties; Windows calls it a three-state check box.</p></section>
+  <section class="card" data-name="switch"><h2>Switch <span class="face fu">u</span></h2>
+    <div class="stage"><button class="switch" role="switch" aria-label="Switch: 1, 0 or u" data-face="u"></button></div>
+    <p class="from">Apple's Toggle and Material's Switch. Here the thumb can stop halfway: u.</p></section>
+  <section class="card" data-name="segments"><h2>Segments <span class="face fu">u</span></h2>
+    <div class="stage seg" role="radiogroup" aria-label="Segments">
+      <label><input type="radio" name="seg" value="1"><span>1</span></label><label><input type="radio" name="seg" value="0"><span>0</span></label><label><input type="radio" name="seg" value="u" checked><span>u</span></label></div>
+    <p class="from">Apple's Segmented control and Material's Segmented button: three faces, one chosen.</p></section>
+  <section class="card" data-name="progress"><h2>Progress <span class="face fu">u</span></h2>
+    <div class="stage"><progress id="p1" max="1" aria-label="Progress: 1, 0 or u"></progress></div>
+    <button class="cycle" data-for="progress">Turn</button>
+    <p class="from">HTML's progress element. Full is 1, empty 0, and with no value it is indeterminate: u.</p></section>
+  <section class="card" data-name="slider"><h2>Slider <span class="face fu">u</span></h2>
+    <div class="stage"><input type="range" min="0" max="2" step="1" value="1" aria-label="Slider: 0, u, 1" aria-valuetext="u"></div>
+    <p class="from">HTML's range and Apple's Slider, with three stops: 0, u in the middle, 1.</p></section>
+  <section class="card" data-name="button"><h2>Button <span class="face fu">u</span></h2>
+    <div class="stage"><button class="busy" aria-pressed="false" aria-busy="true">Press</button></div>
+    <p class="from">Apple: "Without a press state, a button can feel unresponsive." Pressed is 1, not 0, busy u.</p></section>
+  <section class="card" data-name="lamp"><h2>Lamp <span class="face fu">u</span></h2>
+    <div class="stage"><button class="lamp" aria-label="Lamp: 1, 0 or u" data-face="u"></button></div>
+    <p class="from">ChuuMind's witness lamp: green 1, red 0, gray u, never green when it could not see.</p></section>
+</div>
+<section class="settle" aria-live="polite"><h2>All of them, as witnesses <span class="face fu" id="all">u</span></h2>
+  <p class="why" id="why">Settled by U's own why.js: 1 only when every control says 1, 0 only when every one says 0, u otherwise. Never a vote.</p></section>
+</main>
+<script type="module">
+import { answer } from "./why.js";
+const root = document.documentElement, next = { "0": "1", "1": "u", "u": "0" };
+const faces = { checkbox: "u", switch: "u", segments: "u", progress: "u", slider: "u", button: "u", lamp: "u" };
+const card = n => document.querySelector(`[data-name="${n}"]`);
+function show(name) {
+  const f = faces[name], chip = card(name).querySelector(".face");
+  chip.textContent = f; chip.className = "face f" + f;
+  const [c, sw, pr, sl, bt, lp] = [document.getElementById("c1"), card("switch").querySelector(".switch"), document.getElementById("p1"),
+    card("slider").querySelector("input"), card("button").querySelector(".busy"), card("lamp").querySelector(".lamp")];
+  if (name === "checkbox") { c.indeterminate = f === "u"; c.checked = f === "1"; }
+  if (name === "switch") { sw.dataset.face = f; sw.setAttribute("aria-checked", f === "u" ? "mixed" : f === "1"); }
+  if (name === "progress") f === "u" ? pr.removeAttribute("value") : (pr.value = Number(f));
+  if (name === "slider") { sl.value = { "0": 0, "u": 1, "1": 2 }[f]; sl.setAttribute("aria-valuetext", f); }
+  if (name === "button") { bt.setAttribute("aria-pressed", f === "1"); bt.setAttribute("aria-busy", f === "u"); }
+  if (name === "lamp") lp.dataset.face = f;
+  const one = answer(["witnesses", Object.fromEntries(Object.entries(faces).map(([n, v]) => [n, v === "u" ? `what does the ${n} say?` : v]))]);
+  const all = document.getElementById("all");
+  all.textContent = one.face; all.className = "face f" + one.face;
+  document.getElementById("why").textContent = one.face === "u"
+    ? (one.why.find(w => w.includes(" says ")) || "Nothing has answered yet.") + "." : `Every control says ${one.face}.`;
+}
+const turn = name => () => { faces[name] = next[faces[name]]; show(name); };
+document.getElementById("c1").addEventListener("click", turn("checkbox"));   // not cancelled: a cancelled click puts the box back
+card("switch").querySelector(".switch").addEventListener("click", turn("switch"));
+card("progress").querySelector(".cycle").addEventListener("click", turn("progress"));
+card("button").querySelector(".busy").addEventListener("click", turn("button"));
+card("lamp").querySelector(".lamp").addEventListener("click", turn("lamp"));
+card("segments").addEventListener("change", e => { faces.segments = e.target.value; show("segments"); });
+card("slider").querySelector("input").addEventListener("input", e => { faces.slider = ["0", "u", "1"][e.target.value]; show("slider"); });
+const paper = p => { root.className = p === "usual" ? "" : p; document.querySelectorAll("[data-paper]").forEach(b => b.setAttribute("aria-pressed", b.dataset.paper === p)); };
+document.querySelectorAll("[data-paper]").forEach(b => b.addEventListener("click", () => paper(b.dataset.paper)));
+Object.keys(faces).forEach(show);
+</script>
+</body>
+</html>
