@@ -10,9 +10,9 @@
      each card names where its control comes from, and every control is a witness that U's own why.js settles.
      Papers and sizes from ChuuGUI's standard: usual, ink, crunk; targets 48 px; text whole on a 390 px screen. -->
 <style>
-:root{--paper:#f7d6e8;--ink:#120c14;--muted:#5a3d55;--rule:#2a1828;--accent:#ff4d2e;--sheet:#fffaf2;--one:#166046;--zero:#b42312;--u:#6b6372}
-.ink{--paper:#160e18;--ink:#f7e9f2;--muted:#c9a3be;--rule:#5a3d55;--accent:#ffd84a;--sheet:#1c1220;--one:#5dffb0;--zero:#ff6b5a;--u:#a79fb0}
-.crunk{--paper:#0a0a0c;--ink:#f4f1f8;--muted:#c3b1d6;--rule:#b44cff;--accent:#c6ff00;--sheet:#141018;--one:#c6ff00;--zero:#ff2d55;--u:#a79fb0}
+:root{--paper:#f7d6e8;--ink:#120c14;--muted:#5a3d55;--rule:#2a1828;--accent:#ff4d2e;--sheet:#fffaf2;--one:#166046;--zero:#b42312;--u:#6b6372;--g1:#b42312;--g2:#5a3d55}
+.ink{--paper:#160e18;--ink:#f7e9f2;--muted:#c9a3be;--rule:#5a3d55;--accent:#ffd84a;--sheet:#1c1220;--one:#5dffb0;--zero:#ff6b5a;--u:#a79fb0;--g1:#ffd84a;--g2:#ff8ac4}
+.crunk{--paper:#0a0a0c;--ink:#f4f1f8;--muted:#c3b1d6;--rule:#b44cff;--accent:#c6ff00;--sheet:#141018;--one:#c6ff00;--zero:#ff2d55;--u:#a79fb0;--g1:#b44cff;--g2:#c6ff00}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,sans-serif}
 main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
@@ -50,6 +50,22 @@ input[type=range]{width:100%;height:48px;accent-color:var(--accent)}
 .settle{margin:22px 0 0;background:var(--sheet);border:2px solid var(--rule);border-radius:14px;padding:16px}
 .settle h2{margin:0 0 6px;font-size:22px;display:flex;gap:12px;align-items:center}
 .why{margin:0;color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+/* Unugly, the default (his 26 Oct: "Ugly like U, make Unugly like U"); html.ugly brings back the plain look, kept
+   available and never the default (stone ◌). */
+.ushape{display:none}
+html:not(.ugly) .u{position:relative;border:0;padding:0 16px 76px}
+html:not(.ugly) .ushape{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;
+  filter:drop-shadow(0 0 9px color-mix(in srgb,var(--g1) 70%,transparent))}
+html:not(.ugly) h1{width:fit-content;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+html:not(.ugly) .card{border:1px solid color-mix(in srgb,var(--rule) 40%,transparent);border-radius:18px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--sheet) 90%,#fff 10%),var(--sheet));
+  box-shadow:0 10px 26px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07)}
+html:not(.ugly) .face{border-radius:999px;border-width:1.5px;background:color-mix(in srgb,currentColor 14%,transparent)}
+html:not(.ugly) .fu{border-style:dashed}
+html:not(.ugly) button:not(.lamp):not(.switch),html:not(.ugly) .seg label{border-width:1.5px;border-radius:12px}
+html:not(.ugly) .settle{border:0;background:transparent;box-shadow:none}
+html:not(.ugly) #all{font-size:44px;min-width:88px;padding:14px 0;box-shadow:0 0 30px color-mix(in srgb,currentColor 55%,transparent)}
+html:not(.ugly) .settle h2{flex-direction:column;gap:14px}
 @media (max-width:480px){.u{grid-template-columns:1fr 12px 1fr;padding:0 8px 56px}.card{padding:10px}
   .card h2{font-size:16px;gap:6px}.face{min-width:34px;font-size:16px;padding:6px 0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -60,9 +76,12 @@ input[type=range]{width:100%;height:48px;accent-color:var(--accent)}
 <h1>UUI</h1>
 <p class="lede">A ui that is only a ui. Every control in 1, 0 and u. It does nothing else.</p>
 <div class="papers" role="group" aria-label="Paper">
-  <button data-paper="usual" aria-pressed="false">Usual</button><button data-paper="ink" aria-pressed="false">Ink</button><button data-paper="crunk" aria-pressed="true">Crunk</button>
+  <button data-paper="usual" aria-pressed="false">Usual</button><button data-paper="ink" aria-pressed="false">Ink</button><button data-paper="crunk" aria-pressed="true">Crunk</button><button id="ugly" aria-pressed="false">Ugly</button>
 </div>
 <div class="u">
+  <svg class="ushape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="ug" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient></defs>
+    <path d="M1 0 V58 A49 41 0 0 0 99 58 V0" fill="none" stroke="url(#ug)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
   <div class="arm" style="grid-area:l">
     <section class="card" data-name="checkbox"><h2>Checkbox <span class="face fu">u</span></h2>
       <div class="stage"><input type="checkbox" id="c1" aria-label="Checkbox: 1, 0 or u"><label for="c1">Tap</label></div></section>
@@ -129,7 +148,9 @@ card("button").querySelector(".busy").addEventListener("click", turn("button"));
 card("lamp").querySelector(".lamp").addEventListener("click", turn("lamp"));
 card("segments").addEventListener("change", e => { faces.segments = e.target.value; show("segments"); });
 card("slider").querySelector("input").addEventListener("input", e => { faces.slider = ["0", "u", "1"][e.target.value]; show("slider"); });
-const paper = p => { root.className = p === "usual" ? "" : p; document.querySelectorAll("[data-paper]").forEach(b => b.setAttribute("aria-pressed", b.dataset.paper === p)); };
+const paper = p => { root.classList.remove("ink", "crunk"); if (p !== "usual") root.classList.add(p);
+  document.querySelectorAll("[data-paper]").forEach(b => b.setAttribute("aria-pressed", b.dataset.paper === p)); };
+document.getElementById("ugly").addEventListener("click", e => e.currentTarget.setAttribute("aria-pressed", root.classList.toggle("ugly")));
 document.querySelectorAll("[data-paper]").forEach(b => b.addEventListener("click", () => paper(b.dataset.paper)));
 Object.keys(faces).forEach(show);
 </script>
