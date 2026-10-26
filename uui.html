@@ -66,6 +66,16 @@ html:not(.ugly) button:not(.lamp):not(.switch),html:not(.ugly) .seg label{border
 html:not(.ugly) .settle{border:0;background:transparent;box-shadow:none}
 html:not(.ugly) #all{font-size:44px;min-width:88px;padding:14px 0;box-shadow:0 0 30px color-mix(in srgb,currentColor 55%,transparent)}
 html:not(.ugly) .settle h2{flex-direction:column;gap:14px}
+/* His symmetry (26 Oct 11:27: "needs my symmetry and less asymmetry"): the arms pair row by row and the right arm is
+   the left's mirror, its chips by the hollow; title, papers and sources sit on the axis. */
+.u{grid-template-areas:"l1 h r1" "l2 h r2" "l3 h r3" "b b b";row-gap:12px}
+.arm{display:contents}
+[data-name=checkbox]{grid-area:l1}[data-name=switch]{grid-area:l2}[data-name=lamp]{grid-area:l3}
+[data-name=progress]{grid-area:r1}[data-name=slider]{grid-area:r2}[data-name=button]{grid-area:r3}
+[data-name=progress] h2,[data-name=slider] h2,[data-name=button] h2{flex-direction:row-reverse}
+[data-name=button] .stage,[data-name=lamp] .stage{justify-content:center}
+h1,.lede{text-align:center;margin-left:auto;margin-right:auto}.papers{justify-content:center;flex-wrap:wrap}
+.sources summary{justify-content:center}
 @media (max-width:480px){.u{grid-template-columns:1fr 12px 1fr;padding:0 8px 56px}.card{padding:10px}
   .card h2{font-size:16px;gap:6px}.face{min-width:34px;font-size:16px;padding:6px 0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
