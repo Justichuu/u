@@ -17,6 +17,7 @@ A vote would have answered with the majority. U answers `u` and says who said wh
 ## Contents
 
 - [Background](#background)
+- [The Law of U](#the-law-of-u)
 - [Install](#install)
 - [Usage](#usage)
 - [Reasons that travel](#reasons-that-travel)
@@ -45,6 +46,32 @@ The name stays open: universal, unknown, unclassified, or another U name. Each i
 a stated scope. The values can label holds, does not hold, and unknown; the logic combines those labels.
 It does not perform measurements or authenticate a caller's claim. Two-valued logic does not itself
 force a program to lie.
+
+## The Law of U
+
+Justichuu, 29 October 2026: "Everything always has a ubit, the smallest form of u. A micro-ubit is even
+smaller. It is recursively smaller and bigger where it needs to be." "There’s always a single u in
+anything. It’s a law at this point of nature honestly." "True clones don’t exist because 1 ≠ 2 while
+modally it does. Modal clones exist. Imaginary clones. In imaginary space, things can always exist."
+"-u is smaller than u or is more negative at least." Then he named it: "The Law of U".
+
+A statement of it, drafted by Claude from those words; his once he says so:
+
+- Anything holds at least one u, its smallest unknown, at every scale.
+- **The whole.** What is settled plus u makes one: his U + (1F/2F) = 1.
+- **Recursion.** Halve a u and a smaller u is left. [R] 1/2^n > 0 for every n: the remainder never
+  reaches 0, as Achilles never quite reaches the tortoise. [W] iDoMath, exact: after 16 halvings it is
+  1/65536.
+- **No true clones.** A copy would have to carry the same u. Clones exist modally.
+- **Mirror.** [R] -u is as far from 0 as u, on the other side. [W] iDoMath: -u < u holds when u is
+  positive and is itself u when u's sign is unknown.
+
+Falsifier: one thing settled at every scale, with no unknown left in it anywhere.
+
+[A] Relatives in science, from memory, each one instance of the same shape and none of them this law:
+thermodynamics' third law (absolute zero can be approached, never reached in finitely many steps),
+Heisenberg's uncertainty, the no-cloning theorem, the rule of measurement that every result carries
+an uncertainty, and Gödel's incompleteness.
 
 ## Install
 
