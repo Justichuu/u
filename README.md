@@ -42,7 +42,8 @@ are Kleene's strong three-valued tables. What U adds:
 - **One more question, "is it settled?",** makes U complete: with it, U's operations build every
   two-input rule over `1`, `0` and `u` (all 19,683; without it, 197).
 
-The name stays open: universal, unknown, unclassified, or another U name. Each implemented action has
+The name stays open: universal, unknown, unclassified, uncertainty ("U for uncertainty", Justichuu, 29
+October 2026), or another U name. Each implemented action has
 a stated scope. The values can label holds, does not hold, and unknown; the logic combines those labels.
 It does not perform measurements or authenticate a caller's claim. Two-valued logic does not itself
 force a program to lie.
@@ -53,7 +54,8 @@ Justichuu, 29 October 2026: "Everything always has a ubit, the smallest form of 
 smaller. It is recursively smaller and bigger where it needs to be." "There’s always a single u in
 anything. It’s a law at this point of nature honestly." "True clones don’t exist because 1 ≠ 2 while
 modally it does. Modal clones exist. Imaginary clones. In imaginary space, things can always exist."
-"-u is smaller than u or is more negative at least." Then he named it: "The Law of U".
+"-u is smaller than u or is more negative at least." Then he named it: "The Law of U", and "U for
+uncertainty".
 
 A statement of it, drafted by Claude from those words; his once he says so:
 
@@ -68,10 +70,13 @@ A statement of it, drafted by Claude from those words; his once he says so:
 
 Falsifier: one thing settled at every scale, with no unknown left in it anywhere.
 
-[A] Relatives in science, from memory, each one instance of the same shape and none of them this law:
-thermodynamics' third law (absolute zero can be approached, never reached in finitely many steps),
-Heisenberg's uncertainty, the no-cloning theorem, the rule of measurement that every result carries
-an uncertainty, and Gödel's incompleteness.
+Relatives in science, each one instance of the same shape and none of them this law. [W] /web, 29
+October 2026: Nernst's third law of thermodynamics, 1912, "It is impossible for any procedure to lead to
+the isotherm T = 0 in a finite number of steps" (Wikipedia, Third law of thermodynamics); and the Guide
+to the Expression of Uncertainty in Measurement (JCGM 100, BIPM): a measurement result "is complete only
+when accompanied by a statement of the uncertainty". [A] From memory: Heisenberg's uncertainty, the
+no-cloning theorem (ChuuMind's paper Saw counts it among laws never once seen to fail, empirical, not
+guaranteed) and Gödel's incompleteness.
 
 ## Install
 
