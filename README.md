@@ -50,7 +50,7 @@ force a program to lie.
 
 ## The Law of U
 
-Justichuu, 29 October 2026: "Everything always has a ubit, the smallest form of u. A micro-ubit is even
+Justichuu, 29 October 2026: "Everything always has a ubit, the smallest form of u. I micro-ubit is even
 smaller. It is recursively smaller and bigger where it needs to be." "There’s always a single u in
 anything. It’s a law at this point of nature honestly." "True clones don’t exist because 1 ≠ 2 while
 modally it does. Modal clones exist. Imaginary clones. In imaginary space, things can always exist."
