@@ -1,0 +1,15 @@
+note U Device proof: Kleene-Priest 3-valued truth table tape length conservation
+value faces is 3
+step not_cells is faces power 1
+step and_cells is faces power 2
+step or_cells is faces power 2
+value refusal_cell is 1
+step unary_binary is not_cells plus and_cells
+step tables_total is unary_binary plus or_cells
+step tape_length is tables_total plus refusal_cell
+claim not_cells same as 3
+claim and_cells same as 9
+claim or_cells same as 9
+claim tape_length same as 22
+ask tape_length
+note [W] The U Device 3-face truth tables have 3 unary cells, 9 conjunction cells, 9 disjunction cells, and 1 bare-u refusal cell for 22 tape characters, with 4 claims settled true and 0 failed.
