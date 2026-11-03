@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en" class="crunk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UUI</title>
+<!-- UUI: a ui that is only a ui. His words, 26 Oct 2026: "Give u a ui. Call it UUI cuz that's funny and reference all
+     my gui work and all gui work that exists", "Has no use other than to just be a ui". Every control here keeps the
+     third state most controls already have (an indeterminate checkbox, a progress bar with no value, a busy button),
+     each card names where its control comes from, and every control is a witness that U's own why.js settles.
+     Papers and sizes from ChuuGUI's standard: usual, ink, crunk; targets 48 px; text whole on a 390 px screen. -->
+<style>
+:root{--paper:#f7d6e8;--ink:#120c14;--muted:#5a3d55;--rule:#2a1828;--accent:#ff4d2e;--sheet:#fffaf2;--one:#166046;--zero:#b42312;--u:#6b6372;--g1:#b42312;--g2:#5a3d55}
+.ink{--paper:#160e18;--ink:#f7e9f2;--muted:#c9a3be;--rule:#5a3d55;--accent:#ffd84a;--sheet:#1c1220;--one:#5dffb0;--zero:#ff6b5a;--u:#a79fb0;--g1:#ffd84a;--g2:#ff8ac4}
+.crunk{--paper:#0a0a0c;--ink:#f4f1f8;--muted:#c3b1d6;--rule:#b44cff;--accent:#c6ff00;--sheet:#141018;--one:#c6ff00;--zero:#ff2d55;--u:#a79fb0;--g1:#b44cff;--g2:#c6ff00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{margin:0;font-size:44px;letter-spacing:.02em}
+.lede{margin:4px 0 18px;color:var(--muted)}
+.papers{display:flex;gap:8px;margin:0 0 22px}
+button,.seg label{min-height:48px;min-width:48px;font:inherit;color:var(--ink);background:var(--sheet);border:2px solid var(--rule);border-radius:10px;padding:0 14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--accent);color:#0a0a0c;border-color:var(--accent)}
+button:focus-visible,input:focus-visible,.seg label:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+/* The page is the letter: two arms, the hollow between them left empty (the in-between), a bowl where all settle. */
+.u{display:grid;grid-template-columns:1fr clamp(14px,8vw,96px) 1fr;grid-template-areas:"l h r" "b b b";
+  border:6px solid var(--rule);border-top:0;border-radius:0 0 50% 50%/0 0 170px 170px;padding:0 10px 64px}
+.arm{display:flex;flex-direction:column;gap:12px}
+.bowl{grid-area:b;display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:14px}
+.bowl .settle{margin:0;width:min(100%,560px);text-align:center}.bowl .settle h2{justify-content:center}
+.card{background:var(--sheet);border:2px solid var(--rule);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sources{margin:20px 0 0;color:var(--muted);font-size:15px}.sources summary{min-height:48px;display:flex;align-items:center;cursor:pointer}
+.card h2{margin:0;font-size:19px;display:flex;justify-content:space-between;align-items:center}
+.face{font:700 18px/1 ui-monospace,Consolas,monospace;min-width:40px;text-align:center;padding:8px 0;border-radius:8px;border:2px solid currentColor}
+.f1{color:var(--one)}.f0{color:var(--zero)}.fu{color:var(--u)}
+.from{margin:auto 0 0;font-size:14px;color:var(--muted)}
+.stage{display:flex;align-items:center;gap:12px;min-height:56px}
+input[type=checkbox]{width:32px;height:32px;accent-color:var(--accent);cursor:pointer}
+.switch{width:96px;height:48px;border-radius:24px;position:relative;padding:0}
+.switch::after{content:"";position:absolute;top:6px;width:32px;height:32px;border-radius:50%;background:var(--ink);left:var(--knob,6px);transition:left .15s}
+.switch[data-face="1"]{--knob:56px;background:var(--one)}.switch[data-face="u"]{--knob:31px}
+.seg{display:flex;gap:6px}.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{display:flex;align-items:center;justify-content:center}
+.seg input:checked+span{font-weight:700}.seg label:has(input:checked){background:var(--accent);color:#0a0a0c;border-color:var(--accent)}
+progress{width:100%;height:18px;accent-color:var(--accent)}
+input[type=range]{width:100%;height:48px;accent-color:var(--accent)}
+.lamp{width:48px;height:48px;border-radius:50%;border:2px solid var(--rule);background:var(--u);box-shadow:0 0 18px var(--u)}
+.lamp[data-face="1"]{background:#3dffb0;box-shadow:0 0 18px #3dffb0}.lamp[data-face="0"]{background:#ff2d55;box-shadow:0 0 18px #ff2d55}
+.busy[aria-busy="true"]{opacity:.7}
+.settle{margin:22px 0 0;background:var(--sheet);border:2px solid var(--rule);border-radius:14px;padding:16px}
+.settle h2{margin:0 0 6px;font-size:22px;display:flex;gap:12px;align-items:center}
+.why{margin:0;color:var(--muted);font-size:15px;overflow-wrap:anywhere}
+/* Unugly, the default (his 26 Oct: "Ugly like U, make Unugly like U"); html.ugly brings back the plain look, kept
+   available and never the default (stone ◌). */
+.ushape{display:none}
+html:not(.ugly) .u{position:relative;border:0;padding:0 16px 76px}
+html:not(.ugly) .ushape{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;
+  filter:drop-shadow(0 0 9px color-mix(in srgb,var(--g1) 70%,transparent))}
+html:not(.ugly) h1{width:fit-content;background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+html:not(.ugly) .card{border:1px solid color-mix(in srgb,var(--rule) 40%,transparent);border-radius:18px;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--sheet) 90%,#fff 10%),var(--sheet));
+  box-shadow:0 10px 26px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.07)}
+html:not(.ugly) .face{border-radius:999px;border-width:1.5px;background:color-mix(in srgb,currentColor 14%,transparent)}
+html:not(.ugly) .fu{border-style:dashed}
+html:not(.ugly) button:not(.lamp):not(.switch),html:not(.ugly) .seg label{border-width:1.5px;border-radius:12px}
+html:not(.ugly) .settle{border:0;background:transparent;box-shadow:none}
+html:not(.ugly) #all{font-size:44px;min-width:88px;padding:14px 0;box-shadow:0 0 30px color-mix(in srgb,currentColor 55%,transparent)}
+html:not(.ugly) .settle h2{flex-direction:column;gap:14px}
+/* His symmetry (26 Oct 11:27: "needs my symmetry and less asymmetry"): the arms pair row by row and the right arm is
+   the left's mirror, its chips by the hollow; title, papers and sources sit on the axis. */
+.u{grid-template-areas:"l1 h r1" "l2 h r2" "l3 h r3" "b b b";row-gap:12px}
+.arm{display:contents}
+[data-name=checkbox]{grid-area:l1}[data-name=switch]{grid-area:l2}[data-name=lamp]{grid-area:l3}
+[data-name=progress]{grid-area:r1}[data-name=slider]{grid-area:r2}[data-name=button]{grid-area:r3}
+[data-name=progress] h2,[data-name=slider] h2,[data-name=button] h2{flex-direction:row-reverse}
+[data-name=button] .stage,[data-name=lamp] .stage{justify-content:center}
+h1,.lede{text-align:center;margin-left:auto;margin-right:auto}.papers{justify-content:center;flex-wrap:wrap}
+.sources summary{justify-content:center}
+@media (max-width:480px){.u{grid-template-columns:1fr 12px 1fr;padding:0 8px 56px}.card{padding:10px}
+  .card h2{font-size:16px;gap:6px}.face{min-width:34px;font-size:16px;padding:6px 0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>UUI</h1>
+<p class="lede">A ui that is only a ui. Every control in 1, 0 and u. It does nothing else.</p>
+<div class="papers" role="group" aria-label="Paper">
+  <button data-paper="usual" aria-pressed="false">Usual</button><button data-paper="ink" aria-pressed="false">Ink</button><button data-paper="crunk" aria-pressed="true">Crunk</button><button id="ugly" aria-pressed="false">Ugly</button>
+</div>
+<div class="u">
+  <svg class="ushape" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="ug" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--g1)"/><stop offset="1" style="stop-color:var(--g2)"/></linearGradient></defs>
+    <path d="M1 0 V58 A49 41 0 0 0 99 58 V0" fill="none" stroke="url(#ug)" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+  <div class="arm" style="grid-area:l">
+    <section class="card" data-name="checkbox"><h2>Checkbox <span class="face fu">u</span></h2>
+      <div class="stage"><input type="checkbox" id="c1" aria-label="Checkbox: 1, 0 or u"><label for="c1">Tap</label></div></section>
+    <section class="card" data-name="switch"><h2>Switch <span class="face fu">u</span></h2>
+      <div class="stage"><button class="switch" role="switch" aria-label="Switch: 1, 0 or u" data-face="u"></button></div></section>
+    <section class="card" data-name="lamp"><h2>Lamp <span class="face fu">u</span></h2>
+      <div class="stage"><button class="lamp" aria-label="Lamp: 1, 0 or u" data-face="u"></button></div></section>
+  </div>
+  <div class="hollow" aria-hidden="true"></div>
+  <div class="arm" style="grid-area:r">
+    <section class="card" data-name="progress"><h2>Progress <span class="face fu">u</span></h2>
+      <div class="stage"><progress id="p1" max="1" aria-label="Progress: 1, 0 or u"></progress></div>
+      <button class="cycle">Turn</button></section>
+    <section class="card" data-name="slider"><h2>Slider <span class="face fu">u</span></h2>
+      <div class="stage"><input type="range" min="0" max="2" step="1" value="1" aria-label="Slider: 0, u, 1" aria-valuetext="u"></div></section>
+    <section class="card" data-name="button"><h2>Button <span class="face fu">u</span></h2>
+      <div class="stage"><button class="busy" aria-pressed="false" aria-busy="true">Press</button></div></section>
+  </div>
+  <div class="bowl">
+    <section class="card" data-name="segments"><h2>Segments <span class="face fu">u</span></h2>
+      <div class="stage seg" role="radiogroup" aria-label="Segments">
+        <label><input type="radio" name="seg" value="1"><span>1</span></label><label><input type="radio" name="seg" value="0"><span>0</span></label><label><input type="radio" name="seg" value="u" checked><span>u</span></label></div></section>
+    <section class="settle" aria-live="polite"><h2>All of them, as witnesses <span class="face fu" id="all">u</span></h2>
+      <p class="why" id="why">Settled by U's own why.js: 1 only when every control says 1, 0 only when every one says 0, u otherwise. Never a vote.</p></section>
+  </div>
+</div>
+<details class="sources"><summary>Where each control comes from</summary><ul>
+  <li>Checkbox: HTML's own; its "indeterminate" state is u, built in since the nineties. Windows calls it a three-state check box.</li>
+  <li>Switch: Apple's Toggle and Material's Switch. Here the thumb can stop halfway: u.</li>
+  <li>Lamp: ChuuMind's witness lamp: green 1, red 0, gray u, never green when it could not see.</li>
+  <li>Progress: HTML's progress element. Full is 1, empty 0, and with no value it is indeterminate: u.</li>
+  <li>Slider: HTML's range and Apple's Slider, with three stops: 0, u in the middle, 1.</li>
+  <li>Button: Apple: "Without a press state, a button can feel unresponsive." Pressed is 1, not 0, busy u.</li>
+  <li>Segments: Apple's Segmented control and Material's Segmented button: three faces, one chosen.</li>
+</ul></details>
+</main>
+<script type="module">
+import { answer } from "./why.js";
+const root = document.documentElement, next = { "0": "1", "1": "u", "u": "0" };
+const faces = { checkbox: "u", switch: "u", segments: "u", progress: "u", slider: "u", button: "u", lamp: "u" };
+const card = n => document.querySelector(`[data-name="${n}"]`);
+function show(name) {
+  const f = faces[name], chip = card(name).querySelector(".face");
+  chip.textContent = f; chip.className = "face f" + f;
+  const [c, sw, pr, sl, bt, lp] = [document.getElementById("c1"), card("switch").querySelector(".switch"), document.getElementById("p1"),
+    card("slider").querySelector("input"), card("button").querySelector(".busy"), card("lamp").querySelector(".lamp")];
+  if (name === "checkbox") { c.indeterminate = f === "u"; c.checked = f === "1"; }
+  if (name === "switch") { sw.dataset.face = f; sw.setAttribute("aria-checked", f === "u" ? "mixed" : f === "1"); }
+  if (name === "progress") f === "u" ? pr.removeAttribute("value") : (pr.value = Number(f));
+  if (name === "slider") { sl.value = { "0": 0, "u": 1, "1": 2 }[f]; sl.setAttribute("aria-valuetext", f); }
+  if (name === "button") { bt.setAttribute("aria-pressed", f === "1"); bt.setAttribute("aria-busy", f === "u"); }
+  if (name === "lamp") lp.dataset.face = f;
+  const one = answer(["witnesses", Object.fromEntries(Object.entries(faces).map(([n, v]) => [n, v === "u" ? `what does the ${n} say?` : v]))]);
+  const all = document.getElementById("all");
+  all.textContent = one.face; all.className = "face f" + one.face;
+  document.getElementById("why").textContent = one.face === "u"
+    ? (one.why.find(w => w.includes(" says ")) || "Nothing has answered yet.") + "." : `Every control says ${one.face}.`;
+}
+const turn = name => () => { faces[name] = next[faces[name]]; show(name); };
+document.getElementById("c1").addEventListener("click", turn("checkbox"));   // not cancelled: a cancelled click puts the box back
+card("switch").querySelector(".switch").addEventListener("click", turn("switch"));
+card("progress").querySelector(".cycle").addEventListener("click", turn("progress"));
+card("button").querySelector(".busy").addEventListener("click", turn("button"));
+card("lamp").querySelector(".lamp").addEventListener("click", turn("lamp"));
+card("segments").addEventListener("change", e => { faces.segments = e.target.value; show("segments"); });
+card("slider").querySelector("input").addEventListener("input", e => { faces.slider = ["0", "u", "1"][e.target.value]; show("slider"); });
+const paper = p => { root.classList.remove("ink", "crunk"); if (p !== "usual") root.classList.add(p);
+  document.querySelectorAll("[data-paper]").forEach(b => b.setAttribute("aria-pressed", b.dataset.paper === p)); };
+document.getElementById("ugly").addEventListener("click", e => e.currentTarget.setAttribute("aria-pressed", root.classList.toggle("ugly")));
+document.querySelectorAll("[data-paper]").forEach(b => b.addEventListener("click", () => paper(b.dataset.paper)));
+Object.keys(faces).forEach(show);
+</script>
+</body>
+</html>
