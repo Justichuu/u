@@ -73,6 +73,45 @@ Read from the site's source, 19 Nov 2026 (55 files use U). Each is W: the page s
 - **Versions.** Versions carry U names (Changelog, October).
 - **Patents.** "A patent is named only where the source names one; U means not settled" (ChuuArt).
 
+## In real life (U = Usages, his word, 19 Nov 2026)
+
+Pulled through `/web` the same day, passages read here:
+
+- [W, Healthline] **Medicine.** "An inconclusive result means the test's outcome isn't clearly positive or
+  negative", and "a healthcare professional will typically ask you to take the test again or suggest using a
+  different diagnostic tool". A U with its settle: the retest.
+- [W, Wikipedia; gov.scot] **Law.** Scotland had three verdicts from 1728: guilty, "not proven" and "not guilty".
+  Not proven was abolished in new trials from 1 January 2026 "to help create a clearer, fairer and more transparent
+  decision-making process". It was a U that named nothing that would settle it (the acquittal was final), and the
+  law refused it, as U refuses a bare u [R].
+
+Not pulled today; each settle is named, and each stays R until a source is read:
+
+| Where | The U | What settles it |
+|---|---|---|
+| Juries | a hung jury | a retrial |
+| Elections | too close to call | the last ballots counted, or a recount |
+| Sport | call under review | the replay |
+| School | an Incomplete grade | the missing work handed in |
+| Exams | True, False, Not Given (reading tests) | the passage, read again |
+| Surveys | Don't know | a follow-up, or nothing: the answer itself is data |
+| Audit | a disclaimer of opinion (evidence not obtained) | the evidence |
+| News | could not be independently verified | a second source |
+| Science | inconclusive | a bigger sample, a replication |
+| Money | a pending transaction | the bank clearing it |
+| Post | in transit | the delivery scan |
+| Building | permit pending | the inspection |
+| Forensics | DNA inconclusive | more sample, another method |
+| Intelligence | confidence levels in analysis (US ICD 203; the PDF came back empty, so U) | the directive, read |
+| Plans | maybe | a date by which it becomes yes or no |
+| Safety | a warning light that may be broken | a test of the light |
+
+Two lessons from these [R]:
+- **Record U, act safe.** A pilot treats an unknown warning as real and lands, while the logbook says unknown,
+  not failed. What is done and what is recorded are kept apart; folding the record to 0 would hide the fault.
+- **U is not a probability.** "30% chance of rain" is a settled number about an unsettled day. U is the day
+  before anyone has a forecast. A probability can sit inside a U's settle; it does not replace it.
+
 ## Outside, where the world already leans on a third value
 
 - [W, Wikipedia, Three-valued logic] SQL "uses a common fragment of the Kleene K3 logic, restricted to AND, OR, and
