@@ -41,10 +41,37 @@ says so. Not published.
 - [A, `/chaos`] **A blind check.** A check that misses a planted fault is U, whatever else it said.
 - [A, `/chrono`] **A date with no anchor** is U, branched into what would settle it.
 
-## On chuumind.com
+## What ChuuMind's own pages say U is for
 
-- [W, a search of site/, 19 Nov] U appears in 55 files: the `/u` room (run, agreed), the Law of U, InitU, Vote (13
-  uses), Quantum, CalculateChuu, Abacussy, Rod, the Recursive Witness and Unsettled Flow visualizers, and 20 papers.
+Read from the site's source, 19 Nov 2026 (55 files use U). Each is W: the page says it.
+
+- **A name left open.** "U keeps its name open; unknown is one use" (Home). Utility is one more name for it.
+- **Measurement.** "a result is complete only with a statement of its uncertainty" (the GUM, in the Law of U).
+- **The limit of prediction.** A program that says the opposite of its predictor leaves a u, "in the instrument, or
+  in everyone else" (Law of U).
+- **Never zero.** Halve a u and a smaller u is left; after 16 halvings, 1 in 65,536 (Law of U, by iDoMath).
+- **A sign not known.** When u's sign is unknown, "the comparison is itself u" (Law of U).
+- **Two depths of unknown.** "u is open until the thing it names is found. A capital U is what no tool here can
+  reach" (Homunculus).
+- **Catching made-up certainty.** "Pretends U is 1 (hallucinated certainty)" (Clay).
+- **Assumed is not witnessed.** 1* and 0* mark "someone decided" (Models, star.py).
+- **Silence counts.** "a source it cannot read counts as one U, not as nothing" (Z witnessed).
+- **No silent wrong answer.** "U answers u 29,700 times per million instead of guessing" on 0.1 + 0.2 (agreed).
+- **Time runs one way.** "1791 is true and still U here: a paper written in 1789 cannot witness its own
+  ratification" (Abacussy). This is `/chrono`'s rule for dates.
+- **The weight is in the settle.** "a U found in a spelling is decoration. What carries weight is ... a U names the
+  one thing that would settle it, and that can be shown wrong" (Unmagic).
+- **What would break the law.** "one thing with nothing unknown in it would break it" (Universal).
+- **A whole that holds a U is U.** "and(1, u) = u" (the 1, 0, u visualizer).
+- **Half a glass.** "1 is full, U is half, 0 is empty"; turned over, "the half stayed half" (Half).
+- **Sound.** "1 steps up a fifth, 0 steps down, U stays" (Heard); a U is "root, fourth and fifth held without the
+  third, so it never resolves" (Music, Z witnessed).
+- **Quantum.** "U is the in between, the gray"; a qubit with what nobody knows folded in, and the fewest looks to
+  tell it from U (Quantum).
+- **Colour.** "U is gray, u is yellow, never red" (Abacussy).
+- **Bytes.** "A byte of ones, zeros and u" (Words).
+- **Versions.** Versions carry U names (Changelog, October).
+- **Patents.** "A patent is named only where the source names one; U means not settled" (ChuuArt).
 
 ## Outside, where the world already leans on a third value
 
