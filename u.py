@@ -103,6 +103,9 @@ def tape():
 KNOWN = "01u10u000u0u11110u1uu1"
 
 if __name__ == "__main__":
+    if "--version" in __import__("sys").argv:
+        print(__import__("version").line("u"))
+        raise SystemExit
     t = tape()
     print("tape      ", t)
     print("known     ", KNOWN)

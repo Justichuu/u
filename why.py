@@ -140,5 +140,9 @@ def answer(f):
 
 
 if __name__ == "__main__":
+    if "--version" in sys.argv:
+        from version import line
+        print(line("why"))
+        raise SystemExit
     formulas = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))   # a pipe may lead with a BOM
     print(json.dumps([answer(f).plain() for f in formulas], ensure_ascii=False, separators=(",", ":")))

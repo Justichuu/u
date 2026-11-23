@@ -4,4 +4,5 @@
 import { readFileSync } from "node:fs";
 import { answer } from "./why.js";
 
+if (process.argv.includes("--version")) { console.log((await import("./version.mjs")).line("why")); process.exit(0); }
 console.log(JSON.stringify(JSON.parse(readFileSync(0, "utf8").replace(/^\uFEFF/, "")).map(answer)));

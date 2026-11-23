@@ -151,4 +151,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    if "--version" in sys.argv:
+        from version import line
+        print(line("homunculi"))
+        raise SystemExit
     sys.exit(main())

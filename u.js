@@ -39,6 +39,7 @@ export const KNOWN = "01u10u000u0u11110u1uu1";
 if (globalThis.process?.argv?.[1]) {
   const { pathToFileURL } = await import("node:url");
   if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+    if (process.argv.includes("--version")) { console.log((await import("./version.mjs")).line("u")); process.exit(0); }
     const t = tape();
     console.log("tape      ", t);
     console.log("known     ", KNOWN);
