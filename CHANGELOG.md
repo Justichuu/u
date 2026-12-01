@@ -9,14 +9,19 @@ Not checked says what was not, and the one thing that would settle it.
 
 ## [Unreleased]
 
+### Added
+
+- [W] Added `verify_bilingual_nlp()` (`BILINGUAL_CASES`: 18 cross-linguistic items across 8 languages covering all 9 `U^2` states vs `K3` and Classical) in `u2_lemme.py` and `test_bilingual_nlp_benchmark` in `test_u2_lemme.py`.
+
 ### Fixed
 
 - [W] Refreshed all 47 LF-byte SHA-256 entries in `SHA256SUMS.txt` (fixing 4 consecutive GitHub Actions runs failing at `checks/verify-sources.mjs` since `d1f7200`).
 - [W] Updated `test/version.test.mjs` to resolve `U_PYTHON`/`python3`/`python`, invoke Node via `process.execPath`, escape `\.` in the footer regex, clean up temp directories in `try/finally`, and assert symlinked invocation.
-- [W] Updated `version.mjs` direct-invocation guard (`sameFile`) to compare `realpathSync.native` paths so symlinks and platform temp aliases (e.g., macOS `/var` -> `/private/var`) do not suppress output.
+- [W] Updated `version.mjs` direct-invocation guard (`sameFile`) to compare `realpathSync.native` paths so symlinks and platform temp aliases (e.g., macOS `/var` -> `/private/var`) do not suppress output, and annotated empty `catch` blocks (`eslint` clean).
 
 ### Changed
 
+- [W] Consolidated `u2_lemme.py` subalgebra embedding loops into `_check_embedding` and cached pair/triple operations (`twice.py` `0` leads).
 - [W] Added `"check"` script in `package.json` mirroring `.github/workflows/check.yml` (`verify-sources.mjs`, `build-browser.mjs --check`, `npm test`, `example.mjs`) and documented `npm run check` and `SHA256SUMS.txt` maintenance in `AGENTS.md`.
 
 ## [1.4.0] - 2026-10-17

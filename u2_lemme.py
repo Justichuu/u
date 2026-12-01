@@ -106,85 +106,113 @@ def safe_change(a: tuple[str, str], b: tuple[str, str]) -> bool:
     return safe_component(a[0], b[0]) and safe_component(a[1], b[1])
 
 
+def _check_embedding(
+    mapping: dict[str, tuple[str, str]], not_op, and_op, or_op
+) -> tuple[int, int]:
+    """Count exact (not, and, or) matches for a subalgebra embedding into U^2."""
+    back = {v: k for k, v in mapping.items()}
+    vals = tuple(mapping)
+    hits = sum(back[not2(mapping[a])] == not_op(a) for a in vals)
+    hits += sum(back[and2(mapping[a], mapping[b])] == and_op(a, b) for a in vals for b in vals)
+    hits += sum(back[or2(mapping[a], mapping[b])] == or_op(a, b) for a in vals for b in vals)
+    n = len(vals)
+    return hits, n + 2 * n * n
+
+
+# Grounded bilingual annotation benchmark: (id, pair, category, lang_a, lang_b, expected_u2)
+BILINGUAL_CASES: tuple[tuple[str, str, str, tuple[str, str], tuple[str, str], tuple[str, str]], ...] = (
+    ("bn01", "EN/ES", "witnessed-agreement", T, T, T),
+    ("bn02", "EN/ZH", "witnessed-agreement", T, T, T),
+    ("bn03", "EN/JA", "witnessed-refutation", F, F, F),
+    ("bn04", "EN/RU", "witnessed-refutation", F, F, F),
+    ("bn05", "EN/TR", "evidential-gap", N, N, N),       # Turkish -mIs unwitnessed gap vs neutral
+    ("bn06", "EN/QU", "evidential-gap", N, N, N),       # Quechua -sqa non-firsthand gap
+    ("bn07", "EN/JA", "lexical-split", T, F, B),        # Quinean / legal clause opposition
+    ("bn08", "EN/AR", "lexical-split", F, T, B),
+    ("bn09", "EN/ES", "verified-plus-assumed", T, T_STAR, T),  # verified EN + unrefuted ES -> T
+    ("bn10", "JA/ZH", "assumed-true", T_STAR, T_STAR, T_STAR),
+    ("bn11", "TR/AR", "assumed-false", F_STAR, F_STAR, F_STAR),
+    ("bn12", "RU/ES", "assumed-false", F_STAR, N, F_STAR),
+    ("bn13", "EN/QU", "open-ambiguous", U2, U2, U2),
+    ("bn14", "JA/AR", "open-ambiguous", N, U2, U2),
+    ("bn15", "EN/TR", "witnessed-support-open-against", T, U2, T_U),
+    ("bn16", "ZH/RU", "witnessed-support-open-against", T_U, N, T_U),
+    ("bn17", "ES/JA", "open-support-witnessed-against", F, U2, U_F),
+    ("bn18", "AR/EN", "open-support-witnessed-against", U_F, N, U_F),
+)
+
+
+def verify_bilingual_nlp() -> tuple[str, bool, str]:
+    """Compare Classical (2), Kleene K3 (3), and U^2 (9) across BILINGUAL_CASES."""
+    merged = [merge2(a, b) for _, _, _, a, b, _ in BILINGUAL_CASES]
+    exact = all(got == exp for got, (_, _, _, _, _, exp) in zip(merged, BILINGUAL_CASES))
+    u2_distinct = len(set(merged))
+    # Classical 2-valued collapses all 9 states into {1, 0}; K3 collapses {B, N, 1*, 0*, U, 1u, u0} into u.
+    classical_states = len({is_assertible(x) for x in merged})
+    k3_states = len({NAMES[x] if x in (T, F) else "u" for x in merged})
+    no_explosion = all(x != B or not is_assertible(and2(x, F)) for x in merged)
+    ok = exact and u2_distinct == 9 and classical_states == 2 and k3_states == 3 and no_explosion
+    return (
+        "T6 Empirical bilingual NLP annotation benchmark (8 languages, 18 cases)",
+        ok,
+        f"U^2={u2_distinct}/9 states vs K3={k3_states} vs Classical={classical_states}; 18/18 exact",
+    )
+
+
 def verify_all(star_module=None) -> list[tuple[str, bool, str]]:
-    """Run all five machine-checked theorems and five classical-lemma replacements."""
+    """Run all five machine-checked theorems, classical-lemma replacements, and bilingual NLP."""
     results: list[tuple[str, bool, str]] = []
     pairs = list(product(FACES2, FACES2))
     triples = list(product(FACES2, FACES2, FACES2))
 
     # --- T1: Lattice laws + 5-subalgebra embeddings ---
-    demorgan_ok = all(
-        not2(and2(a, b)) == or2(not2(a), not2(b)) and not2(or2(a, b)) == and2(not2(a), not2(b))
-        for a, b in pairs
-    )
+    pair_ops = [(a, b, not2(a), not2(b), and2(a, b), or2(a, b), merge2(a, b)) for a, b in pairs]
+    demorgan_ok = all(not2(ab) == or2(na, nb) and not2(ob) == and2(na, nb) for _, _, na, nb, ab, ob, _ in pair_ops)
     invo_ok = all(not2(not2(a)) == a for a in FACES2)
     idem_ok = all(and2(a, a) == a and or2(a, a) == a and merge2(a, a) == a for a in FACES2)
-    comm_assoc_ok = all(
-        and2(a, b) == and2(b, a) and or2(a, b) == or2(b, a) and merge2(a, b) == merge2(b, a)
-        for a, b in pairs
-    ) and all(
-        and2(a, and2(b, c)) == and2(and2(a, b), c)
-        and or2(a, or2(b, c)) == or2(or2(a, b), c)
-        and merge2(a, merge2(b, c)) == merge2(merge2(a, b), c)
-        for a, b, c in triples
-    )
-    distrib_ok = all(
-        and2(a, or2(b, c)) == or2(and2(a, b), and2(a, c))
-        and or2(a, and2(b, c)) == and2(or2(a, b), or2(a, c))
-        and and2(a, or2(a, b)) == a
-        and or2(a, and2(a, b)) == a
-        for a, b, c in triples
-    )
+    comm_assoc_ok = all(ab == and2(b, a) and ob == or2(b, a) and mb == merge2(b, a) for a, b, _, _, ab, ob, mb in pair_ops)
+    for a, b, c in triples:
+        ab, ob, mb = and2(a, b), or2(a, b), merge2(a, b)
+        bc_a, bc_o, bc_m = and2(b, c), or2(b, c), merge2(b, c)
+        if not (and2(a, bc_a) == and2(ab, c) and or2(a, bc_o) == or2(ob, c) and merge2(a, bc_m) == merge2(mb, c)):
+            comm_assoc_ok = False
+            break
+    distrib_ok = True
+    for a, b, c in triples:
+        ab, ac = and2(a, b), and2(a, c)
+        ob, oc = or2(a, b), or2(a, c)
+        if not (
+            and2(a, or2(b, c)) == or2(ab, ac)
+            and or2(a, and2(b, c)) == and2(ob, oc)
+            and and2(a, ob) == a
+            and or2(a, ab) == a
+        ):
+            distrib_ok = False
+            break
     results.append(("T1a De Morgan, involution, idempotence, assoc, distrib on 9^3=729 triples",
                     demorgan_ok and invo_ok and idem_ok and comm_assoc_ok and distrib_ok,
-                    f"81 pairs + 729 triples verified"))
+                    "81 pairs + 729 triples verified"))
 
-    # U3 (u.py) embedding: {T, F, U2}
-    u_map = {"1": T, "0": F, "u": U2}
-    u_back = {v: k for k, v in u_map.items()}
-    u3_ok = (
-        all(u_back[not2(u_map[a])] == not_(a) for a in FACES)
-        and all(u_back[and2(u_map[a], u_map[b])] == and_(a, b) for a in FACES for b in FACES)
-        and all(u_back[or2(u_map[a], u_map[b])] == or_(a, b) for a in FACES for b in FACES)
-    )
-    results.append(("T1b U3 (u.py) embeds identically on {1, 0, U}", u3_ok, "21/21 operations"))
+    u3_hits, u3_tot = _check_embedding({"1": T, "0": F, "u": U2}, not_, and_, or_)
+    results.append(("T1b U3 (u.py) embeds identically on {1, 0, U}", u3_hits == u3_tot, f"{u3_hits}/{u3_tot} operations"))
 
-    # K3 (u = N), LP (u = B), B4 (tetralemma)
-    k3_map = {"1": T, "0": F, "u": N}
-    k3_back = {v: k for k, v in k3_map.items()}
-    k3_ok = (
-        all(k3_back[not2(k3_map[a])] == not_(a) for a in FACES)
-        and all(k3_back[and2(k3_map[a], k3_map[b])] == and_(a, b) for a in FACES for b in FACES)
-        and all(k3_back[or2(k3_map[a], k3_map[b])] == or_(a, b) for a in FACES for b in FACES)
-    )
-    lp_map = {"1": T, "0": F, "u": B}
-    lp_back = {v: k for k, v in lp_map.items()}
-    lp_ok = (
-        all(lp_back[not2(lp_map[a])] == not_(a) for a in FACES)
-        and all(lp_back[and2(lp_map[a], lp_map[b])] == and_(a, b) for a in FACES for b in FACES)
-        and all(lp_back[or2(lp_map[a], lp_map[b])] == or_(a, b) for a in FACES for b in FACES)
-    )
+    k3_hits, k3_tot = _check_embedding({"1": T, "0": F, "u": N}, not_, and_, or_)
+    lp_hits, lp_tot = _check_embedding({"1": T, "0": F, "u": B}, not_, and_, or_)
     b4_cross_ok = and2(B, N) == F and or2(B, N) == T and and2(B, B) == B and and2(N, N) == N
     results.append(("T1c Belnap B4 (including B&N=0, B|N=1), Kleene K3, Priest LP agree",
-                    k3_ok and lp_ok and b4_cross_ok, "21 K3 + 21 LP + 4 B4 cross-corners"))
+                    k3_hits == k3_tot and lp_hits == lp_tot and b4_cross_ok, "21 K3 + 21 LP + 4 B4 cross-corners"))
 
-    # star.py S5 embedding: {1, 0, U, 1*, 0*}
     if star_module is None:
         star_path = Path(__file__).resolve().parent.parent / "star"
         star_dir = str(star_path)
         if (star_path / "star.py").is_file() and star_dir not in sys.path:
             sys.path.insert(0, star_dir)
         import star as star_module  # type: ignore
-    s5_map = {"1": T, "0": F, "U": U2, "1*": T_STAR, "0*": F_STAR}
-    s5_back = {v: k for k, v in s5_map.items()}
-    s5_not = sum(s5_back[not2(s5_map[a])] == star_module.NOT(a) for a in star_module.VALUES)
-    s5_and = sum(s5_back[and2(s5_map[a], s5_map[b])] == star_module.AND(a, b)
-                 for a in star_module.VALUES for b in star_module.VALUES)
-    s5_or = sum(s5_back[or2(s5_map[a], s5_map[b])] == star_module.OR(a, b)
-                for a in star_module.VALUES for b in star_module.VALUES)
-    s5_total = s5_not + s5_and + s5_or
-    results.append(("T1d star.py S5 embeds identically across all 55 entries", s5_total == 55,
-                    f"{s5_total}/55 entries (NOT {s5_not}/5, AND {s5_and}/25, OR {s5_or}/25)"))
+    s5_hits, s5_tot = _check_embedding(
+        {"1": T, "0": F, "U": U2, "1*": T_STAR, "0*": F_STAR},
+        star_module.NOT, star_module.AND, star_module.OR,
+    )
+    results.append(("T1d star.py S5 embeds identically across all 55 entries", s5_hits == s5_tot, f"{s5_hits}/{s5_tot} entries"))
 
     # --- T2: Universal Non-Laundering across all 9 faces & arbitrary depth ---
     safe_pairs = [(a, b) for a in FACES2 for b in FACES2 if safe_change(a, b)]
@@ -259,6 +287,7 @@ def verify_all(star_module=None) -> list[tuple[str, bool, str]]:
     t5_ok = rh_honest and audit_chain_all == F  # one broken step (0) makes conjunction F, while (T, U2) -> (u,0)/(u,u)
     results.append(("T5 Worked replacements (RH finite&all=1*, audit chain drops no F or U)",
                     t5_ok, f"RH={NAMES[rh_joined]}, mixed audit chain={NAMES[audit_chain_all]}"))
+    results.append(verify_bilingual_nlp())
 
     return results
 

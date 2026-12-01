@@ -15,7 +15,7 @@ function resolvePython() {
     try {
       execFileSync(cmd, ["--version"], { stdio: "ignore" });
       return cmd;
-    } catch {}
+    } catch { /* try next candidate */ }
   }
   throw new Error("Python runtime not found; set U_PYTHON or install python3/python.");
 }

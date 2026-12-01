@@ -14,8 +14,14 @@ import u2_lemme  # noqa: E402
 
 def test_all_five_theorems_hold():
     rows = u2_lemme.verify_all()
-    assert len(rows) >= 8
+    assert len(rows) >= 9
     assert all(passed for _, passed, _ in rows), [r for r in rows if not r[1]]
+
+
+def test_bilingual_nlp_benchmark():
+    label, ok, detail = u2_lemme.verify_bilingual_nlp()
+    assert ok, (label, detail)
+    assert len(u2_lemme.BILINGUAL_CASES) == 18
 
 
 def test_six_planted_faults_are_all_caught():

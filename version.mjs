@@ -19,7 +19,7 @@ export function version() {
     try {
       const m = readFileSync(resolve(ROOT, name), "utf8").match(pat);
       if (m) return { face: "1", text: "v" + m[1], source: name, reason: "" };
-    } catch {}
+    } catch { /* declared file unreadable; fall back to git */ }
   }
   try {
     const dirty = git("status", "--porcelain") ? "-dirty" : "";
