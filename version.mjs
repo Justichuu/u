@@ -3,7 +3,7 @@
 // 2. made from git (git describe when there are tags, else r<commit count>+<sha7>, -dirty if uncommitted);
 // 3. U, shown vU with its reason. A number is never made up.
 // node version.mjs prints it; node version.mjs --stamp page.html writes it into the page's version marker.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
@@ -50,6 +50,10 @@ export function stamp(path) {
   return span;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+const sameFile = (a, b) => {
+  try { return realpathSync.native(a) === realpathSync.native(b); }
+  catch { return a === b; }
+};
+if (process.argv[1] && sameFile(fileURLToPath(import.meta.url), resolve(process.argv[1]))) {
   console.log(process.argv[2] === "--stamp" ? stamp(process.argv[3]) : line());
 }

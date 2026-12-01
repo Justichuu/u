@@ -6,8 +6,11 @@ all future time, sensed meaning or anonymity from software receipts.
 
 Preserve the custom license and honest contributor record. Original Joy-Con
 driver code lives in ChuuWork/ChuuMind with separate Apache credits; do not
-relicense it into this module. Tests are `npm test` and the real browser Home
-demo checks. Publish only reviewed files; private asks and device identities
+relicense it into this module. Tests are `npm run check` (the full GitHub CI
+check: `verify-sources.mjs`, `build-browser.mjs --check`, `npm test`, and
+`example.mjs`) plus the real browser Home demo checks; whenever any file listed
+in `SHA256SUMS.txt` changes, refresh its LF-byte SHA-256 entry in
+`SHA256SUMS.txt` before committing or pushing. Publish only reviewed files; private asks and device identities
 never belong in the repository. Use Justichuu's public noreply commit identity.
 
 Work from this repository. The retired `u-core` and `u-device` histories are

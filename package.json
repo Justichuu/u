@@ -19,6 +19,7 @@
   },
   "scripts": {
     "build": "node build-browser.mjs",
+    "check": "node checks/verify-sources.mjs && node build-browser.mjs --check && npm test && node example.mjs",
     "test": "node verify.mjs && node --test \"test/*.test.mjs\"",
     "test:browser": "node checks/fish-browser.mjs",
     "burn": "node burn.mjs"
