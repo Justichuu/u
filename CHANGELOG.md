@@ -11,6 +11,7 @@ Not checked says what was not, and the one thing that would settle it.
 
 ### Added
 
+- [W] README, The Law of U: *Its own number*, Justichuu's three lines of 8 Dec 2026 (the first two found by AATM, filed 22:56 and 22:58 UTC) with Claude's reading marked [A]. Documentation only; no code changed.
 - [W] Added `verify_bilingual_nlp()` (`BILINGUAL_CASES`: 18 cross-linguistic items across 8 languages covering all 9 `U^2` states vs `K3` and Classical) in `u2_lemme.py` and `test_bilingual_nlp_benchmark` in `test_u2_lemme.py`.
 
 ### Fixed
