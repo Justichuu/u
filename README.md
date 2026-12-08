@@ -67,6 +67,11 @@ A statement of it, drafted by Claude from those words; his once he says so:
 - **No true clones.** A copy would have to carry the same u. Clones exist modally.
 - **Mirror.** [R] -u is as far from 0 as u, on the other side. [W] iDoMath: -u < u holds when u is
   positive and is itself u when u's sign is unknown.
+- **Its own number.** Justichuu, 8 December 2026: "Whatever the n'th law?", then "The n'th law to be
+  discovered", then "I guess so, multiple model harness". [A] Claude's reading: the Law of U is law
+  number n, with n itself unknown, so the law holds a u in its own name. A harness of many models (Shiva)
+  finds laws one at a time, and whatever law it finds, an n+1 can follow. Whether laws to find ever run
+  out is U: no finite list shows the last one.
 
 Falsifier: one thing settled at every scale, with no unknown left in it anywhere.
 
