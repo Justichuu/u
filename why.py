@@ -5,7 +5,7 @@ A value is its face, the reasons that could still change it, and `by`, who answe
 never a vote; settle() asks settlers each question. Faces come from u.py's own not_, and_ and or_: no table here.
 verify.mjs runs both ports over the same formulas and compares what they print, byte for byte.
 
-    python why.py < formulas.json    prints each formula's answer as JSON, as `node why.js` does
+    python why.py < formulas.json    prints each formula's answer as JSON, as `node why-cli.mjs` does
 """
 import importlib.util
 import json

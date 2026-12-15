@@ -1,7 +1,7 @@
 // The check. Exit 0 all measured and agreeing, 1 a disagreement, 2 nothing
 // failed and not everything was looked at. The three-way exit is Codex's and
 // it is right: a grey must not leave through the same door as a green.
-// Run every port, read the tape each one produces, and prove they
+// Run u.js, u.py and u.sh, read the tape each one produces, and prove they
 // agree. That agreement is the whole claim: the fingerprint comes out of what
 // the device does, not out of anything written next to it.
 //

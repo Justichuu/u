@@ -19,6 +19,9 @@ Not checked says what was not, and the one thing that would settle it.
 - [W] Refreshed all 47 LF-byte SHA-256 entries in `SHA256SUMS.txt` (fixing 4 consecutive GitHub Actions runs failing at `checks/verify-sources.mjs` since `d1f7200`).
 - [W] Updated `test/version.test.mjs` to resolve `U_PYTHON`/`python3`/`python`, invoke Node via `process.execPath`, escape `\.` in the footer regex, clean up temp directories in `try/finally`, and assert symlinked invocation.
 - [W] Updated `version.mjs` direct-invocation guard (`sameFile`) to compare `realpathSync.native` paths so symlinks and platform temp aliases (e.g., macOS `/var` -> `/private/var`) do not suppress output, and annotated empty `catch` blocks (`eslint` clean).
+- [R] 2026-12-14: README *Checks* now says `verify.mjs` compares the tapes of `u.js`, `u.py` and `u.sh`, not every port, and that `build-browser.mjs --check` checks `run.html`. The header comment in `verify.mjs` says the same.
+- [R] 2026-12-14: The `why.py` help text points to `node why-cli.mjs`, not `node why.js`, which reads no input.
+- [R] 2026-12-14: Corrected two older entries: the depth 2 count under 1.4.0 is 8645, as `test/why.test.mjs` asserts, and the 1.2.0 audio line says the silent clip is not in this repository.
 
 ### Changed
 
@@ -31,7 +34,7 @@ Not checked says what was not, and the one thing that would settle it.
 
 - [W] Reasons that travel (`why.js`, export `./why`): a u keeps the sentence that would settle it through `not`,
   `and` and `or`. Two u's keep both reasons, in order, once each; a settled answer keeps none. No reason that some
-  combination of answers could need is ever dropped (every formula to depth 2, 7320 of them, and 3000 sampled at
+  combination of answers could need is ever dropped (every formula to depth 2, 8645 of them, and 3000 sampled at
   depth 4, checked against every answer); one step keeps exactly the u's that could change it. Faces are u's own.
   Not checked: the shell port carries no reasons.
 - [W] Is it settled? (`settled` in `why.js`): asked of the knowing, not the value: 1 when a value is 1 or 0, 0 when
@@ -157,7 +160,8 @@ Not checked says what was not, and the one thing that would settle it.
   13 byte values above 242 unpack to u; `test/u5.test.mjs`.
 - [W] `test/number.test.mjs`: u is one half (not, and, or are 1 - x, min and max).
 - [R] `audio.mjs` asks iOS for the playback session before any sound, so the ringer
-  switch should no longer mute it; a silent loop keeps older iOS awake. Not run on a
+  switch should no longer mute it; a silent loop keeps older iOS awake if the host serves
+  `/assets/silence.wav`, which is not in this repository. Not run on a
   physical iPhone here; `test/audio.test.mjs` passes in Node, which has no window.
 - [W] Package exports `./u2` and `./u5`.
 - [W] Retained the device repository's contributor instructions in `AGENTS.md`.

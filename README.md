@@ -300,9 +300,9 @@ Python: `u.py` (`u`, `not_`, `and_`, `or_`, class `U`, `tape`, `KNOWN`) and `why
 ## Checks
 
 ```sh
-npm test                        # verify.mjs (every port agrees on the tape) and the Node tests
+npm test                        # verify.mjs (u.js, u.py and u.sh agree on the tape) and the Node tests
 node burn.mjs                   # the tape survives a comment-stripping, renaming transformation
-node build-browser.mjs --check  # Run-U.html contains the current sources
+node build-browser.mjs --check  # run.html contains the current sources
 node checks/verify-sources.mjs  # every listed file matches SHA256SUMS.txt
 ```
 
