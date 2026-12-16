@@ -16,6 +16,7 @@ Not checked says what was not, and the one thing that would settle it.
 
 ### Fixed
 
+- [W] 2026-12-16: Refreshed the `SHA256SUMS.txt` entries for `README.md`, `verify.mjs`, `why.py`, `package.json` and the three pages, which changed on 14 and 15 Dec without the manifest, so `npm run check` stopped at its first step ("Source differs: README.md"). Version 1.4.1, stamped in the footers of `browser.html`, `run.html` and `uui.html`.
 - [W] Refreshed all 47 LF-byte SHA-256 entries in `SHA256SUMS.txt` (fixing 4 consecutive GitHub Actions runs failing at `checks/verify-sources.mjs` since `d1f7200`).
 - [W] Updated `test/version.test.mjs` to resolve `U_PYTHON`/`python3`/`python`, invoke Node via `process.execPath`, escape `\.` in the footer regex, clean up temp directories in `try/finally`, and assert symlinked invocation.
 - [W] Updated `version.mjs` direct-invocation guard (`sameFile`) to compare `realpathSync.native` paths so symlinks and platform temp aliases (e.g., macOS `/var` -> `/private/var`) do not suppress output, and annotated empty `catch` blocks (`eslint` clean).
