@@ -60,3 +60,8 @@ test('non-JSON adapter output cannot create a gap in the receipt chain',async()=
  assert.equal(await verifyHistory(u.history()),true);assert.equal(await verifyHistory([null]),false);
  assert.equal(await verifyHistory({}),false);
 });
+test('an unregister removes only its own adapter, never a later one under the same name',async()=>{
+ const u=await createU(),off=u.register('lamp',{send:async()=>({state:'1',evidence:'first'})});
+ off();u.register('lamp',{send:async()=>({state:'1',evidence:'second'})});off();
+ assert.ok(u.state().channels.includes('lamp'));assert.equal((await u.send('lamp',null)).evidence,'second');
+});

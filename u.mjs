@@ -86,7 +86,8 @@ export async function createU(options={}) {
     if(!adapter||typeof adapter.send!=='function')throw new TypeError('An adapter needs a send function.');
     if(adapters.has(channel))throw new Error('A channel with this name already exists. Use a distinct name.');
     adapters.set(channel,adapter);
-    return ()=>adapters.delete(channel);
+    // Unregister removes this adapter only: a later adapter registered under the same name stays.
+    return ()=>adapters.get(channel)===adapter&&adapters.delete(channel);
   }
   async function send(channel,payload) {
     channel=nameOf(channel);payload=copy(payload);
