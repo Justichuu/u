@@ -20,4 +20,65 @@ jobs:
       - run: npm test
         env:
           U_PYTHON: python3
+          U_FUZZ_N: 20000
       - run: node example.mjs
+
+  # The Python side: u2_lemme's proofs and planted faults, homunculi's exit codes, LeadKit's proof where present.
+  python:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.10', '3.14']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install pytest
+      - run: python -m pytest -q -rs test_u2_lemme.py tests
+      - run: python mutate_u2_lemme.py
+
+  # Every language port's tape, by homunculi.py. A skip is named in its output; nothing missing passes quietly.
+  ports:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            skip: ''
+          - os: macos-latest
+            skip: ''
+          - os: windows-latest
+            skip: mawk,bc,sqlite3
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -y -q gawk mawk sqlite3 bc
+      - if: runner.os == 'macOS'
+        run: brew install gawk mawk
+      - run: python3 homunculi.py --skip=${{ matrix.skip }}
+
+  # The browser entry in three engines, with its offline download (checks/fish-browser.mjs).
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --no-save playwright@1
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run test:browser
+        env:
+          BROWSERS: chromium,firefox,webkit
