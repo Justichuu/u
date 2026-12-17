@@ -207,12 +207,20 @@ def verify_all(star_module=None) -> list[tuple[str, bool, str]]:
         star_dir = str(star_path)
         if (star_path / "star.py").is_file() and star_dir not in sys.path:
             sys.path.insert(0, star_dir)
-        import star as star_module  # type: ignore
-    s5_hits, s5_tot = _check_embedding(
-        {"1": T, "0": F, "U": U2, "1*": T_STAR, "0*": F_STAR},
-        star_module.NOT, star_module.AND, star_module.OR,
-    )
-    results.append(("T1d star.py S5 embeds identically across all 55 entries", s5_hits == s5_tot, f"{s5_hits}/{s5_tot} entries"))
+        try:
+            import star as star_module  # type: ignore
+        except ImportError:
+            star_module = None
+    t1d = "T1d star.py S5 embeds identically across all 55 entries"
+    if star_module is None:
+        # Not present is not measured: u (None), never a pass. star.py lives beside this repo, not in it.
+        results.append((t1d, None, "U: star.py not found in ../star; put a star checkout there to settle T1d"))
+    else:
+        s5_hits, s5_tot = _check_embedding(
+            {"1": T, "0": F, "U": U2, "1*": T_STAR, "0*": F_STAR},
+            star_module.NOT, star_module.AND, star_module.OR,
+        )
+        results.append((t1d, s5_hits == s5_tot, f"{s5_hits}/{s5_tot} entries"))
 
     # --- T2: Universal Non-Laundering across all 9 faces & arbitrary depth ---
     safe_pairs = [(a, b) for a in FACES2 for b in FACES2 if safe_change(a, b)]
@@ -293,12 +301,12 @@ def verify_all(star_module=None) -> list[tuple[str, bool, str]]:
 
 
 def main() -> int:
+    """Exit 0 all measured and passing, 1 a failure, 2 nothing failed and a check was not measured (as verify.mjs)."""
     checks = verify_all()
-    ok_all = True
     for label, passed, detail in checks:
-        print(f"{'PASS' if passed else 'FAIL'}  {label} [{detail}]")
-        ok_all = ok_all and passed
-    return 0 if ok_all else 1
+        print(f"{'U   ' if passed is None else 'PASS' if passed else 'FAIL'}  {label} [{detail}]")
+    faces = [passed for _, passed, _ in checks]
+    return 1 if False in faces else 2 if None in faces else 0
 
 
 if __name__ == "__main__":

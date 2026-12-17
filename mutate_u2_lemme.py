@@ -62,7 +62,7 @@ def check_mutants() -> list[tuple[str, bool, str]]:
             for k, fn in patches.items():
                 setattr(base, k, fn)
             rows = base.verify_all()
-            failed = [name for name, ok, _ in rows if not ok]
+            failed = [name for name, ok, _ in rows if ok is False]   # an unmeasured row (None) catches nothing
             n_failed = len(failed)
             mutants.append((label, n_failed > 0, f"caught by {n_failed} check(s): {failed[0] if failed else 'NONE'}"))
         finally:

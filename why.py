@@ -9,6 +9,7 @@ verify.mjs runs both ports over the same formulas and compares what they print, 
 """
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 from typing import NamedTuple
@@ -126,17 +127,33 @@ def settle(formula, settlers):
     return formula(ask)
 
 
+GRAMMAR = 'a formula is "1", "0", a question, ["not"|"settled", f], ["and"|"or", f, g] or ["witnesses", {name: f}]'
+
+
 def answer(f):
-    """A formula as JSON: "1" or "0" known, any other string a question left u, ["not"|"settled", f],
-    ["and"|"or", f, g], ["witnesses", {name: f, ...}]."""
+    """A formula as JSON, refused with GRAMMAR unless it is "1" or "0" (known), any other string (a question left u),
+    ["not"|"settled", f], ["and"|"or", f, g] or ["witnesses", {name: f, ...}]. Witnesses are heard in JavaScript's key
+    order, as why.js hears them: array-index names ("2") first and by number, then the rest as written."""
     if isinstance(f, str):
         return known(f) if f in ("1", "0") else unknown(f)
-    op = f[0]
-    if op == "witnesses":
-        return witnesses({n: answer(g) for n, g in f[1].items()})
-    if op in ("not", "settled"):
-        return {"not": not_, "settled": settled}[op](answer(f[1]))
-    return {"and": and_, "or": or_}[op](answer(f[1]), answer(f[2]))
+    op, *g = f if isinstance(f, (list, tuple)) and f else [None]
+    if isinstance(op, str):
+        if op == "witnesses" and len(g) == 1 and isinstance(g[0], dict):
+            index = [n for n in g[0] if re.fullmatch("0|[1-9][0-9]*", n, re.A) and int(n) < 2**32 - 1]
+            names = sorted(index, key=int) + [n for n in g[0] if n not in index]
+            return witnesses({n: answer(g[0][n]) for n in names})
+        if op in ("not", "settled") and len(g) == 1:
+            return {"not": not_, "settled": settled}[op](answer(g[0]))
+        if op in ("and", "or") and len(g) == 2:
+            return {"and": and_, "or": or_}[op](answer(g[0]), answer(g[1]))
+    raise TypeError(GRAMMAR)
+
+
+def dumps(values):
+    """Answers as JSON text, byte for byte what why-cli.mjs prints: raw UTF-8, and a lone surrogate written as
+    JavaScript's JSON.stringify writes it, \\udxxx (json.loads pairs the rest into one character)."""
+    text = json.dumps([answer(f).plain() for f in values], ensure_ascii=False, separators=(",", ":"))
+    return re.sub("[\ud800-\udfff]", lambda m: "\\u%04x" % ord(m.group()), text)
 
 
 if __name__ == "__main__":
@@ -145,4 +162,4 @@ if __name__ == "__main__":
         print(line("why"))
         raise SystemExit
     formulas = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))   # a pipe may lead with a BOM
-    print(json.dumps([answer(f).plain() for f in formulas], ensure_ascii=False, separators=(",", ":")))
+    sys.stdout.buffer.write((dumps(formulas) + "\n").encode("utf-8"))   # UTF-8 on every OS, not the console's code page
