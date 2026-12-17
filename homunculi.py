@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 from pathlib import Path
+import os
 import shutil
 import statistics
 import subprocess
@@ -14,10 +15,14 @@ import time
 
 ROOT = Path(__file__).resolve().parent
 KNOWN = "01u10u000u0u11110u1uu1"
+TIMEOUT_S = 180   # a compile or a run that takes longer gave no tape
+
+# The C compiler: cc where it exists, else gcc or clang (Windows has gcc and no cc).
+CC = next((c for c in ("cc", "gcc", "clang") if shutil.which(c)), "cc")
 
 PORTS = [
     ("JavaScript", "u.js", "node", ["node", "u.js"]),
-    ("Python", "u.py", "python3", ["python3", "u.py"]),
+    ("Python", "u.py", sys.executable, [sys.executable, "u.py"]),   # the Python running this file, on every OS
     ("POSIX sh", "u.sh", "sh", ["sh", "u.sh"]),
     ("Bash", "u.sh", "bash", ["bash", "u.sh"]),
     ("Perl", "u.pl", "perl", ["perl", "u.pl"]),
@@ -26,7 +31,7 @@ PORTS = [
     ("POSIX sed", "u.sed", "sed", ["sed", "-nf", "u.sed", "u.sed"]),
     ("POSIX bc", "u.bc", "bc", ["bc", "-q", "u.bc"]),
     ("SQL (SQLite)", "u.sql", "sqlite3", ["sqlite3"]),
-    ("ISO C99", "u.c", "cc", ["cc", "-O2", "u.c"]),
+    ("ISO C99", "u.c", CC, [CC, "-O2", "u.c"]),
     ("Rust", "u.rs", "rustc", ["rustc", "-O", "u.rs"]),
     ("Go", "u.go", "go", ["go", "run", "u.go"]),
     ("Ruby", "u.rb", "ruby", ["ruby", "u.rb"]),
@@ -67,13 +72,14 @@ def measure_port(lang: str, src: str, binary: str, cmd: list[str], runs: int = 3
     with tempfile.TemporaryDirectory() as tmp:
         run_cmd = list(cmd)
         stdin_bytes = None
-        if binary in ("cc", "rustc"):
-            out_bin = Path(tmp) / "u_bin"
+        if binary in (CC, "rustc"):
+            out_bin = Path(tmp) / ("u_bin.exe" if os.name == "nt" else "u_bin")   # Windows runs only an .exe
             comp = subprocess.run(
                 [*cmd, "-o", str(out_bin)],
                 cwd=ROOT,
                 capture_output=True,
                 text=True,
+                timeout=TIMEOUT_S,
             )
             if comp.returncode != 0:
                 return {
@@ -100,6 +106,7 @@ def measure_port(lang: str, src: str, binary: str, cmd: list[str], runs: int = 3
                 cwd=ROOT,
                 input=stdin_bytes,
                 capture_output=True,
+                timeout=TIMEOUT_S,
             )
             t1 = time.perf_counter()
             times_ms.append((t1 - t0) * 1000.0)
@@ -129,8 +136,24 @@ def measure_port(lang: str, src: str, binary: str, cmd: list[str], runs: int = 3
     }
 
 
+def measure(lang: str, src: str, binary: str, cmd: list[str]) -> dict:
+    """measure_port, with a runtime that cannot start or does not finish said plainly instead of ending the table."""
+    try:
+        return measure_port(lang, src, binary, cmd)
+    except subprocess.TimeoutExpired:
+        why, face = f"no tape within {TIMEOUT_S} s", "0"
+    except OSError as error:   # found on PATH and still not startable: not measured here
+        why, face = f"could not start `{binary}`: {error.strerror or error}", "u"
+    size = (ROOT / src).stat().st_size if (ROOT / src).exists() else 0
+    return {"lang": lang, "src": src, "binary": binary, "bytes": size, "face": face, "tape": "", "ms": None, "why": why}
+
+
 def main() -> int:
-    rows = [measure_port(*p) for p in PORTS]
+    """Exit 0 every port measured and agreeing, 1 a failure, 2 nothing failed and a port was not measured (as
+    verify.mjs: a grey must not leave through the same door as a green). --skip=mawk,bc leaves those runtimes out by
+    request; the table names them, so a skip is never silent."""
+    skip = next((a.split("=", 1)[1].split(",") for a in sys.argv[1:] if a.startswith("--skip=")), [])
+    rows = [measure(*p) for p in PORTS if p[2] not in skip]
     alive = [r for r in rows if r["face"] == "1"]
     failed = [r for r in rows if r["face"] == "0"]
     unsettled = [r for r in rows if r["face"] == "u"]
@@ -147,7 +170,9 @@ def main() -> int:
     print(f"witnessed_1    {len(alive)}/{len(rows)}")
     print(f"failed_0       {len(failed)}/{len(rows)}")
     print(f"unsettled_u    {len(unsettled)}/{len(rows)}")
-    return 1 if failed else (2 if unsettled and not alive else 0)
+    if skip:
+        print(f"skipped        {', '.join(skip)} (by request, not measured)")
+    return 1 if failed else 2 if unsettled else 0
 
 
 if __name__ == "__main__":
