@@ -1,2 +1,8 @@
 node_modules/
 *.tmp.mjs
+
+# Python bytecode caches, made by any run; never source.
+__pycache__/
+
+# Windows Explorer folder settings, written by the PC; it names a local drive path, never source.
+desktop.ini
