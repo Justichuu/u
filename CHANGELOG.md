@@ -13,7 +13,7 @@ Not checked says what was not, and the one thing that would settle it.
 
 - [W] 2026-12-17: `test/why-ports.test.mjs`, a seeded differential fuzz of `why.js` against `why.py` (3,000 formulas in `npm test`, 20,000 in CI; `U_FUZZ_SEED`, `U_FUZZ_N`), and `test/properties.test.mjs`, seeded property tests for u-bytes, U2, U5, U6, reasons, `canonical` and receipt chains. Against main the fuzz fails at once.
 - [W] 2026-12-17: `tests/test_homunculi.py` for `homunculi.py`'s exit codes, and `--skip=RUNTIMES`, which the table names on its last line.
-- [R] 2026-12-17: CI jobs `python` (pytest and `mutate_u2_lemme.py`, Python 3.10 and 3.14, three OSes), `ports` (`homunculi.py` on three OSes) and `browser` (`checks/fish-browser.mjs` in Chromium, Firefox and WebKit). Not checked here: the jobs' own runs; the branch's CI run settles them.
+- [R] 2026-12-17: CI jobs `python` (pytest and `mutate_u2_lemme.py`, Python 3.10 and 3.14, three OSes), `ports` (`homunculi.py` on three OSes, Go from `setup-go` v7.1.0 pinned by SHA) and `browser` (`checks/fish-browser.mjs` in Chromium, Firefox and WebKit). Not checked here: the jobs' own runs; the branch's CI run settles them.
 - [W] README, The Law of U: *Its own number*, Justichuu's three lines of 8 Dec 2026 (the first two found by AATM, filed 22:56 and 22:58 UTC) with Claude's reading marked [A]. Documentation only; no code changed.
 - [W] Added `verify_bilingual_nlp()` (`BILINGUAL_CASES`: 18 cross-linguistic items across 8 languages covering all 9 `U^2` states vs `K3` and Classical) in `u2_lemme.py` and `test_bilingual_nlp_benchmark` in `test_u2_lemme.py`.
 
@@ -27,6 +27,7 @@ Not checked says what was not, and the one thing that would settle it.
 - [W] 2026-12-17: `u2_lemme.py` crashed without `../star/star.py`; T1d is now an unmeasured row (U) and `main()` exits 2. `mutate_u2_lemme.py` counts only failed rows as catching a fault.
 - [W] 2026-12-17: `homunculi.py` exited 0 with ports unmeasured; it now exits 2, survives a runtime that cannot start or never finishes, and runs its compiled ports and `gcc` on Windows.
 - [W] 2026-12-17: `homunculi.py` ran a bare `bash`, and on the Windows CI runner that started the WSL launcher, which exits 1; it now runs the program `which` found. The runtime column prints the program's name, not its full path.
+- [W] 2026-12-17: `homunculi.py --skip=` with nothing after it printed an empty "skipped" line; an empty skip now skips nothing and says nothing.
 - [W] 2026-12-16: Refreshed the `SHA256SUMS.txt` entries for `README.md`, `verify.mjs`, `why.py`, `package.json` and the three pages, which changed on 14 and 15 Dec without the manifest, so `npm run check` stopped at its first step ("Source differs: README.md"). Version 1.4.1, stamped in the footers of `browser.html`, `run.html` and `uui.html`.
 - [W] Refreshed all 47 LF-byte SHA-256 entries in `SHA256SUMS.txt` (fixing 4 consecutive GitHub Actions runs failing at `checks/verify-sources.mjs` since `d1f7200`).
 - [W] Updated `test/version.test.mjs` to resolve `U_PYTHON`/`python3`/`python`, invoke Node via `process.execPath`, escape `\.` in the footer regex, clean up temp directories in `try/finally`, and assert symlinked invocation.

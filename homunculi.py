@@ -154,7 +154,7 @@ def main() -> int:
     """Exit 0 every port measured and agreeing, 1 a failure, 2 nothing failed and a port was not measured (as
     verify.mjs: a grey must not leave through the same door as a green). --skip=mawk,bc leaves those runtimes out by
     request; the table names them, so a skip is never silent."""
-    skip = next((a.split("=", 1)[1].split(",") for a in sys.argv[1:] if a.startswith("--skip=")), [])
+    skip = next(([n for n in a.split("=", 1)[1].split(",") if n] for a in sys.argv[1:] if a.startswith("--skip=")), [])
     rows = [measure(*p) for p in PORTS if p[2] not in skip]
     alive = [r for r in rows if r["face"] == "1"]
     failed = [r for r in rows if r["face"] == "0"]

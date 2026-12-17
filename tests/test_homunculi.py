@@ -52,3 +52,8 @@ def test_the_run_uses_the_program_which_found(monkeypatch):
 def test_the_runtime_column_names_the_program_not_its_path(monkeypatch, capsys):
     run(monkeypatch, [PY])
     assert sys.executable not in capsys.readouterr().out
+
+
+def test_an_empty_skip_skips_nothing_and_says_nothing(monkeypatch, capsys):
+    assert run(monkeypatch, [PY], "--skip=") == 0
+    assert "skipped" not in capsys.readouterr().out

@@ -62,6 +62,11 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      # macOS runners carry no Go; the same Go on every OS keeps the row comparable. No go.mod, so no cache.
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
       - if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -y -q gawk mawk sqlite3 bc
       - if: runner.os == 'macOS'
