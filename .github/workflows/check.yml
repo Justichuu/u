@@ -5,6 +5,8 @@ permissions:
 jobs:
   check:
     strategy:
+      # One failing leg must not cancel the others: every OS reports its own result.
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
         node: [22, 24]
