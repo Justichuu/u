@@ -89,9 +89,21 @@ export const settle = (formula, settlers) => formula(question => {
 });
 
 // A formula as JSON, read the same way by why.py: "1" or "0" known, any other string a question left u,
-// ["not"|"settled", f], ["and"|"or", f, g], ["witnesses", {name: f, ...}]. why-cli.mjs reads a list of them from
-// stdin; verify.mjs gives it and why.py one list and compares what they print, byte for byte.
-export const answer = f => typeof f === "string" ? (f === "1" || f === "0" ? known(f) : unknown(f))
-  : f[0] === "witnesses" ? witnesses(Object.fromEntries(Object.entries(f[1]).map(([n, g]) => [n, answer(g)])))
-  : f[0] === "not" || f[0] === "settled" ? ({ not, settled })[f[0]](answer(f[1]))
-  : ({ and, or })[f[0]](answer(f[1]), answer(f[2]));
+// ["not"|"settled", f], ["and"|"or", f, g], ["witnesses", {name: f, ...}]. Anything else is refused with one message,
+// the same in both ports: never looked up on an object's prototype (["constructor", f, g] once answered here and threw
+// in why.py), never a wrong count of parts. Witnesses are heard in JavaScript's key order (names like "2", array
+// indexes, first and by number, then the rest as written); why.py hears them in the same order. why-cli.mjs reads a list of
+// formulas from stdin; verify.mjs and test/why-ports.test.mjs give it and why.py one list and compare, byte for byte.
+export const GRAMMAR = 'a formula is "1", "0", a question, ["not"|"settled", f], ["and"|"or", f, g] or ["witnesses", {name: f}]';
+const ONE = { not, settled }, TWO = { and, or };
+export const answer = f => {
+  if (typeof f === "string") return f === "1" || f === "0" ? known(f) : unknown(f);
+  const [op, ...g] = Array.isArray(f) ? f : [], w = g[0];
+  if (typeof op === "string") {
+    if (op === "witnesses" && g.length === 1 && w && typeof w === "object" && !Array.isArray(w))
+      return witnesses(Object.fromEntries(Object.keys(w).map(n => [n, answer(w[n])])));
+    if (Object.hasOwn(ONE, op) && g.length === 1) return ONE[op](answer(w));
+    if (Object.hasOwn(TWO, op) && g.length === 2) return TWO[op](answer(w), answer(g[1]));
+  }
+  throw new TypeError(GRAMMAR);
+};
