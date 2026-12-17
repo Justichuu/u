@@ -9,8 +9,13 @@ PROVENANCE.md records contributions. Equal tables do not prove authorship.
 """
 
 
+# The spaces JavaScript's trim() removes, so u.py refuses exactly the reasons u.js refuses. Python's own strip() also
+# removes \x1c-\x1f and \x85 and keeps \ufeff (found by test/why-ports.test.mjs, 17 Dec 2026).
+SPACE = "\t\n\v\f\r \xa0\u1680\u2028\u2029\u202f\u205f\u3000\ufeff" + "".join(map(chr, range(0x2000, 0x200B)))
+
+
 def u(why=None):
-    if not isinstance(why, str) or not why.strip():
+    if not isinstance(why, str) or not why.strip(SPACE):
         raise ValueError("a u names the one observation that would settle it")
     return "u"
 
