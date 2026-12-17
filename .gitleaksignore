@@ -1,0 +1,6 @@
+# Findings that are known not to be leaks, one gitleaks fingerprint per line.
+# Fingerprint = commit:file:rule:line. Only that exact old finding is skipped;
+# the same kind of thing in any new commit still fails the scan.
+# u: desktop.ini, which Windows Explorer wrote, was committed twice on one branch (it holds a drive path, no name). Pull request 8 untracks it.
+96b1a09b2ec8202b53e2da3af0482e64d2e39b2e:desktop.ini:explorer-artifact:0
+c808e7ca41689b0439e17a208c2541acb97e2027:desktop.ini:explorer-artifact:0
