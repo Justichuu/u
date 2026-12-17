@@ -15,7 +15,16 @@ import u2_lemme  # noqa: E402
 def test_all_five_theorems_hold():
     rows = u2_lemme.verify_all()
     assert len(rows) >= 9
-    assert all(passed for _, passed, _ in rows), [r for r in rows if not r[1]]
+    assert not [r for r in rows if r[1] is False]
+    unmeasured = [r[0] for r in rows if r[1] is None]
+    assert all(name.startswith("T1d ") for name in unmeasured), unmeasured   # only the optional star.py row may be u
+
+
+def test_missing_star_is_unmeasured_not_passed(monkeypatch):
+    monkeypatch.setitem(sys.modules, "star", None)   # import star now raises ImportError, as on a clone without ../star
+    rows = {r[0][:3]: r for r in u2_lemme.verify_all()}
+    assert rows["T1d"][1] is None and rows["T1d"][2].startswith("U:")
+    assert u2_lemme.main() == 2
 
 
 def test_bilingual_nlp_benchmark():
