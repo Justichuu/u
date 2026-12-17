@@ -38,3 +38,17 @@ def test_a_runtime_that_cannot_start_is_u_not_a_crash(monkeypatch):
         raise PermissionError(13, "Permission denied")
     monkeypatch.setattr(homunculi, "measure_port", boom)
     assert homunculi.measure(*PY)["face"] == "u"
+
+
+def test_the_run_uses_the_program_which_found(monkeypatch):
+    seen = []
+    real = homunculi.subprocess.run
+    monkeypatch.setattr(homunculi.shutil, "which", lambda b: sys.executable if b == "py-u" else None)
+    monkeypatch.setattr(homunculi.subprocess, "run", lambda cmd, **k: seen.append(cmd[0]) or real(cmd, **k))
+    assert homunculi.measure_port("Python", "u.py", "py-u", ["py-u", "u.py"], runs=1)["face"] == "1"
+    assert seen == [sys.executable]
+
+
+def test_the_runtime_column_names_the_program_not_its_path(monkeypatch, capsys):
+    run(monkeypatch, [PY])
+    assert sys.executable not in capsys.readouterr().out

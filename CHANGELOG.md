@@ -26,6 +26,7 @@ Not checked says what was not, and the one thing that would settle it.
 - [W] 2026-12-17: `u5.js` `fromU5` read an array with holes as a number (13 for `[, , "1", "1", "1"]`); it now refuses it.
 - [W] 2026-12-17: `u2_lemme.py` crashed without `../star/star.py`; T1d is now an unmeasured row (U) and `main()` exits 2. `mutate_u2_lemme.py` counts only failed rows as catching a fault.
 - [W] 2026-12-17: `homunculi.py` exited 0 with ports unmeasured; it now exits 2, survives a runtime that cannot start or never finishes, and runs its compiled ports and `gcc` on Windows.
+- [W] 2026-12-17: `homunculi.py` ran a bare `bash`, and on the Windows CI runner that started the WSL launcher, which exits 1; it now runs the program `which` found. The runtime column prints the program's name, not its full path.
 - [W] 2026-12-16: Refreshed the `SHA256SUMS.txt` entries for `README.md`, `verify.mjs`, `why.py`, `package.json` and the three pages, which changed on 14 and 15 Dec without the manifest, so `npm run check` stopped at its first step ("Source differs: README.md"). Version 1.4.1, stamped in the footers of `browser.html`, `run.html` and `uui.html`.
 - [W] Refreshed all 47 LF-byte SHA-256 entries in `SHA256SUMS.txt` (fixing 4 consecutive GitHub Actions runs failing at `checks/verify-sources.mjs` since `d1f7200`).
 - [W] Updated `test/version.test.mjs` to resolve `U_PYTHON`/`python3`/`python`, invoke Node via `process.execPath`, escape `\.` in the footer regex, clean up temp directories in `try/finally`, and assert symlinked invocation.

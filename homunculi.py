@@ -70,12 +70,14 @@ def measure_port(lang: str, src: str, binary: str, cmd: list[str], runs: int = 3
     times_ms: list[float] = []
     stdout_last = ""
     with tempfile.TemporaryDirectory() as tmp:
-        run_cmd = list(cmd)
+        # Run the program `which` found, not the bare name: on Windows a bare `bash` starts System32's WSL
+        # launcher before PATH is read, and that launcher exits 1 with no distribution installed.
+        run_cmd = [exe, *cmd[1:]]
         stdin_bytes = None
         if binary in (CC, "rustc"):
             out_bin = Path(tmp) / ("u_bin.exe" if os.name == "nt" else "u_bin")   # Windows runs only an .exe
             comp = subprocess.run(
-                [*cmd, "-o", str(out_bin)],
+                [*run_cmd, "-o", str(out_bin)],
                 cwd=ROOT,
                 capture_output=True,
                 text=True,
@@ -163,7 +165,7 @@ def main() -> int:
     for r in rows:
         ms_str = f"{r['ms']:.2f}" if r["ms"] is not None else "u"
         note = r["tape"] if r["face"] == "1" else r["why"]
-        print(f"{r['lang']:<14} {r['src']:<8} {r['binary']:<9} {r['face']:<4} {r['bytes']:>6} {ms_str:>9}  {note}")
+        print(f"{r['lang']:<14} {r['src']:<8} {Path(r['binary']).stem:<9} {r['face']:<4} {r['bytes']:>6} {ms_str:>9}  {note}")
 
     print("-" * 86)
     print(f"modal_tape     {KNOWN}")
