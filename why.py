@@ -9,6 +9,7 @@ verify.mjs runs both ports over the same formulas and compares what they print, 
 """
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 from typing import NamedTuple
@@ -92,8 +93,14 @@ def settled(a):
     return _said("0" if x.face == "u" else "1", x.why, x.by)
 
 
+def _js_order(names):
+    """JavaScript lists whole-number names first, smallest first, then the rest as given. why.js cannot do otherwise."""
+    whole = [n for n in names if isinstance(n, str) and n.isascii() and n.isdigit() and len(n) <= 10 and str(int(n)) == n and int(n) < 2**32 - 1]
+    return sorted(whole, key=int) + [n for n in names if n not in whole]
+
+
 def witnesses(said_by, about=None):
-    names = list(said_by)
+    names = _js_order(list(said_by))
     if not names:
         raise TypeError("witnesses need at least one witness, by name")
     heard = [value(said_by[n]) for n in names]
@@ -145,4 +152,6 @@ if __name__ == "__main__":
         print(line("why"))
         raise SystemExit
     formulas = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))   # a pipe may lead with a BOM
-    print(json.dumps([answer(f).plain() for f in formulas], ensure_ascii=False, separators=(",", ":")))
+    said = json.dumps([answer(f).plain() for f in formulas], ensure_ascii=False, separators=(",", ":"))
+    said = re.sub("[\ud800-\udfff]", lambda half: "\\u%04x" % ord(half[0]), said)   # half a character is written as its code
+    sys.stdout.buffer.write((said + "\n").encode("utf-8"))   # UTF-8 on every system, as node writes it

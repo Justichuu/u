@@ -159,6 +159,9 @@ def verify_bilingual_nlp() -> tuple[str, bool, str]:
     )
 
 
+STAR_CHECK = "T1d star.py S5 embeds identically across all 55 entries"
+
+
 def verify_all(star_module=None) -> list[tuple[str, bool, str]]:
     """Run all five machine-checked theorems, classical-lemma replacements, and bilingual NLP."""
     results: list[tuple[str, bool, str]] = []
@@ -207,12 +210,18 @@ def verify_all(star_module=None) -> list[tuple[str, bool, str]]:
         star_dir = str(star_path)
         if (star_path / "star.py").is_file() and star_dir not in sys.path:
             sys.path.insert(0, star_dir)
-        import star as star_module  # type: ignore
-    s5_hits, s5_tot = _check_embedding(
-        {"1": T, "0": F, "U": U2, "1*": T_STAR, "0*": F_STAR},
-        star_module.NOT, star_module.AND, star_module.OR,
-    )
-    results.append(("T1d star.py S5 embeds identically across all 55 entries", s5_hits == s5_tot, f"{s5_hits}/{s5_tot} entries"))
+        try:
+            import star as star_module  # type: ignore
+        except ModuleNotFoundError as missing:
+            if missing.name != "star":
+                raise            # star.py is there and broken: that is not a missing star.py
+            star_module = None   # star.py is not in this repository: T1d is left out here, and main() says so
+    if star_module is not None:
+        s5_hits, s5_tot = _check_embedding(
+            {"1": T, "0": F, "U": U2, "1*": T_STAR, "0*": F_STAR},
+            star_module.NOT, star_module.AND, star_module.OR,
+        )
+        results.append((STAR_CHECK, s5_hits == s5_tot, f"{s5_hits}/{s5_tot} entries"))
 
     # --- T2: Universal Non-Laundering across all 9 faces & arbitrary depth ---
     safe_pairs = [(a, b) for a in FACES2 for b in FACES2 if safe_change(a, b)]
@@ -298,6 +307,9 @@ def main() -> int:
     for label, passed, detail in checks:
         print(f"{'PASS' if passed else 'FAIL'}  {label} [{detail}]")
         ok_all = ok_all and passed
+    if STAR_CHECK not in [label for label, _, _ in checks]:
+        print(f"U     {STAR_CHECK} [not run; star/star.py beside this repository would settle it]")
+        return 2 if ok_all else 1   # as verify.mjs: a check not read does not leave as a pass
     return 0 if ok_all else 1
 
 

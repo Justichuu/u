@@ -14,7 +14,9 @@ import u2_lemme  # noqa: E402
 
 def test_all_five_theorems_hold():
     rows = u2_lemme.verify_all()
-    assert len(rows) >= 9
+    here = (Path(u2_lemme.__file__).resolve().parent.parent / "star" / "star.py").is_file()
+    assert not here or u2_lemme.STAR_CHECK in [label for label, _, _ in rows]
+    assert len(rows) >= 8 + here
     assert all(passed for _, passed, _ in rows), [r for r in rows if not r[1]]
 
 
