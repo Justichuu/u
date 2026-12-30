@@ -687,6 +687,8 @@ async function createU(options={}) {
     if (!['none','hide','rotate','both'].includes(mode)) throw new TypeError('Use none, hide, rotate or both.');
     if (!Number.isSafeInteger(durationMs)||durationMs<1) throw new TypeError('Duration must be a positive whole number of milliseconds.');
     if (mode==='none') return fingerprint();
+    // A return no clock can show would throw after the display was hidden, so it is refused before anything changes.
+    if (Number.isNaN(new Date(wall()+durationMs).getTime())) throw new RangeError('Duration reaches past the last date a clock can show.');
     const revision=++burnRevision, started=nowValue();
     const salt=Array.from(crypto.getRandomValues(new Uint8Array(16)));
     const rotated='u-'+(await digest({root,revision,salt})).slice(0,16);
@@ -713,7 +715,8 @@ async function createU(options={}) {
     if(!adapter||typeof adapter.send!=='function')throw new TypeError('An adapter needs a send function.');
     if(adapters.has(channel))throw new Error('A channel with this name already exists. Use a distinct name.');
     adapters.set(channel,adapter);
-    return ()=>adapters.delete(channel);
+    // Unregister removes this adapter only: a later adapter registered under the same name stays.
+    return ()=>adapters.get(channel)===adapter&&adapters.delete(channel);
   }
   async function send(channel,payload) {
     channel=nameOf(channel);payload=copy(payload);

@@ -285,7 +285,7 @@ guarantees anonymity, erasure, recovery of deleted code, or a delay before someo
 | Import | Exports |
 | --- | --- |
 | `u` (`u.js`) | `u(reason)`, `not`, `and`, `or`, `faces`, `tape()`, `KNOWN` |
-| `u/why` | `known(face, by)`, `unknown(reason)`, `not`, `and`, `or`, `settled`, `witnesses(saidBy)`, `settle(formula, settlers)`, `answer(formulaJson)` |
+| `u/why` | `known(face, by)`, `unknown(reason)`, `not`, `and`, `or`, `settled`, `witnesses(saidBy)`, `settle(formula, settlers)`, `answer(formulaJson)`, `GRAMMAR` |
 | `u/u2` | `agree(bit, bit, ubit)`, `pack`, `unpack` |
 | `u/u5` | `toU5`, `fromU5`, `pack`, `unpack` |
 | `u/u6` | `halves`, `u6(half, face)`, `six`, `mirror`, `not6`, `and6`, `or6` |
@@ -304,7 +304,16 @@ npm test                        # verify.mjs (u.js, u.py and u.sh agree on the t
 node burn.mjs                   # the tape survives a comment-stripping, renaming transformation
 node build-browser.mjs --check  # run.html contains the current sources
 node checks/verify-sources.mjs  # every listed file matches SHA256SUMS.txt
+python homunculi.py             # all 15 language ports, each tape; --skip=mawk,bc names runtimes left out
+python -m pytest test_u2_lemme.py tests   # u2_lemme's theorems, homunculi's exit codes, LeadKit's proof if present
 ```
+
+`npm test` also fuzzes: `test/why-ports.test.mjs` gives `why.js` and `why.py` one seeded stream of good and
+malformed formulas and requires the same answer or the same refusal from both, and
+`test/properties.test.mjs` checks each module's stated laws on seeded random input. `U_FUZZ_SEED` replays a
+run and `U_FUZZ_N` widens the formula stream. `answer()` refuses anything outside its grammar with
+`GRAMMAR`, in both ports. CI runs all of the above on Linux, Windows and macOS, and the browser check in
+Chromium, Firefox and WebKit.
 
 `verify.mjs` runs `u.js`, `u.py` and `u.sh` and compares their tapes, and runs `why.js` and `why.py` on
 the same formulas. Set `U_PYTHON` or `U_SHELL` to an interpreter if it is not on PATH. Exit 0 means all

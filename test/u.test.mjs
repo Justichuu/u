@@ -60,3 +60,14 @@ test('non-JSON adapter output cannot create a gap in the receipt chain',async()=
  assert.equal(await verifyHistory(u.history()),true);assert.equal(await verifyHistory([null]),false);
  assert.equal(await verifyHistory({}),false);
 });
+test('an unregister removes only its own adapter, never a later one under the same name',async()=>{
+ const u=await createU(),off=u.register('lamp',{send:async()=>({state:'1',evidence:'first'})});
+ off();u.register('lamp',{send:async()=>({state:'1',evidence:'second'})});off();
+ assert.ok(u.state().channels.includes('lamp'));assert.equal((await u.send('lamp',null)).evidence,'second');
+});
+test('a burn whose return no clock can show is refused before the display changes',async()=>{
+ const u=await createU({now:()=>0,wall:()=>Date.now()}),before=u.fingerprint();
+ await assert.rejects(u.burn({mode:'both',durationMs:Number.MAX_SAFE_INTEGER}),RangeError);
+ assert.deepEqual(u.fingerprint(),before);assert.equal(u.burns().length,0);
+ assert.deepEqual(await u.burn({mode:'none',durationMs:Number.MAX_SAFE_INTEGER}),before);
+});
