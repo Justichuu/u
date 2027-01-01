@@ -93,8 +93,14 @@ def settled(a):
     return _said("0" if x.face == "u" else "1", x.why, x.by)
 
 
+def _js_order(names):
+    """JavaScript lists whole-number names first, smallest first, then the rest as given. why.js cannot do otherwise."""
+    whole = [n for n in names if isinstance(n, str) and n.isascii() and n.isdigit() and len(n) <= 10 and str(int(n)) == n and int(n) < 2**32 - 1]
+    return sorted(whole, key=int) + [n for n in names if n not in whole]
+
+
 def witnesses(said_by, about=None):
-    names = list(said_by)
+    names = _js_order(list(said_by))
     if not names:
         raise TypeError("witnesses need at least one witness, by name")
     heard = [value(said_by[n]) for n in names]
@@ -139,7 +145,7 @@ def answer(f):
     op, *g = f if isinstance(f, (list, tuple)) and f else [None]
     if isinstance(op, str):
         if op == "witnesses" and len(g) == 1 and isinstance(g[0], dict):
-            index = [n for n in g[0] if re.fullmatch("0|[1-9][0-9]*", n, re.A) and int(n) < 2**32 - 1]
+            index = [n for n in g[0] if re.fullmatch("0|[1-9][0-9]{0,9}", n, re.A) and int(n) < 2**32 - 1]
             names = sorted(index, key=int) + [n for n in g[0] if n not in index]
             return witnesses({n: answer(g[0][n]) for n in names})
         if op in ("not", "settled") and len(g) == 1:

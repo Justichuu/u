@@ -22,13 +22,24 @@
   s/ //g
   s/^/tape       /
   p
-  s/^tape       .*/known      01u10u000u0u11110u1uu1/
+  h
+  s/.*/known      01u10u000u0u11110u1uu1/
   p
-  s/^known      .*/match      1/
+  g
+  t measure
+  :measure
+  s/^tape       01u10u000u0u11110u1uu1$/match      1/
+  t measured
+  s/.*/match      0/
+  :measured
   p
-  s/^match      .*/all is     u/
+  s/.*/all is     OuNu/
+  s/Nu/u/
+  s/O[0u]u/u/
   p
-  s/^all is     .*/and isn't  u/
+  s/.*/and isn't  AuNu/
+  s/Nu/u/
+  s/A[1u]u/u/
   p
   q
 }

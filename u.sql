@@ -7,6 +7,8 @@ CREATE TEMP TABLE u_guard (
   why TEXT NOT NULL CHECK (length(trim(why)) > 0)
 );
 INSERT INTO u_guard VALUES ('a measurement of the named condition would settle it');
+-- A bare u: the CHECK refuses both rows, so one row stays and u_guard below reads 1.
+INSERT OR IGNORE INTO u_guard VALUES (''), ('   ');
 
 WITH faces(ord, face, val) AS (
   VALUES (1, '1', 1), (2, '0', 0), (3, 'u', NULL)
@@ -26,7 +28,7 @@ or_part AS (
   JOIN faces a ON a.ord = aord JOIN faces b ON b.ord = bord
 ),
 guard_part AS (
-  SELECT CASE WHEN (SELECT count(*) FROM u_guard) = 1 AND length(trim('')) = 0 THEN '1' ELSE '0' END AS s
+  SELECT CASE WHEN (SELECT count(*) FROM u_guard) = 1 THEN '1' ELSE '0' END AS s
 ),
 computed AS (
   SELECT (not_part.s || and_part.s || or_part.s || guard_part.s) AS tape,

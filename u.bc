@@ -20,14 +20,27 @@ define or_(a, b) {
   if (a == 2 || b == 2) return (2);
   return (0);
 }
+/* Print a face, and keep the tape as a base-3 number (u is 2) so match below is measured. */
+define p(v) {
+  if (v == 1) print "1";
+  if (v == 0) print "0";
+  if (v == 2) print "u";
+  t = t * 3 + v;
+}
+t = 0;
 f[0] = 1; f[1] = 0; f[2] = 2;
 print "tape       ";
-for (i = 0; i < 3; i++) { v = not_(f[i]); if (v==1) print "1"; if (v==0) print "0"; if (v==2) print "u"; }
-for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) { v = and_(f[i], f[j]); if (v==1) print "1"; if (v==0) print "0"; if (v==2) print "u"; }
-for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) { v = or_(f[i], f[j]); if (v==1) print "1"; if (v==0) print "0"; if (v==2) print "u"; }
-if (u(0) == -1) print "1\n" else print "0\n";
+for (i = 0; i < 3; i++) x = p(not_(f[i]));
+for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) x = p(and_(f[i], f[j]));
+for (i = 0; i < 3; i++) for (j = 0; j < 3; j++) x = p(or_(f[i], f[j]));
+x = p(u(0) == -1);
+print "\n";
 print "known      01u10u000u0u11110u1uu1\n";
-print "match      1\n";
-print "all is     u\n";
-print "and isn't  u\n";
+print "match      ";
+x = p(t == 6286031620);   /* the known tape in base 3 */
+print "\nall is     ";
+x = p(or_(2, not_(2)));
+print "\nand isn't  ";
+x = p(and_(2, not_(2)));
+print "\n";
 quit

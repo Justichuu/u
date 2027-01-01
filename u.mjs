@@ -89,7 +89,7 @@ export async function createU(options={}) {
     if(adapters.has(channel))throw new Error('A channel with this name already exists. Use a distinct name.');
     adapters.set(channel,adapter);
     // Unregister removes this adapter only: a later adapter registered under the same name stays.
-    return ()=>adapters.get(channel)===adapter&&adapters.delete(channel);
+    let live=true;return ()=>live&&!(live=false)&&adapters.get(channel)===adapter&&adapters.delete(channel);
   }
   async function send(channel,payload) {
     channel=nameOf(channel);payload=copy(payload);

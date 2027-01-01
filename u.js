@@ -37,8 +37,10 @@ export const KNOWN = "01u10u000u0u11110u1uu1";
 // Run as a program (node u.js), it prints its tape. Imported, in Node or in a browser, it only exports and loads
 // nothing of Node's, so why.js and anything else built on u run in a browser too.
 if (globalThis.process?.argv?.[1]) {
-  const { pathToFileURL } = await import("node:url");
-  if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { fileURLToPath } = await import("node:url"), { realpathSync } = await import("node:fs");
+  // Compare real paths: either side can be reached through a link, and --preserve-symlinks-main keeps the link in one of them.
+  const real = file => { try { return realpathSync(file); } catch { return file; } };
+  if (real(fileURLToPath(import.meta.url)) === real(process.argv[1])) {
     if (process.argv.includes("--version")) { console.log((await import("./version.mjs")).line("u")); process.exit(0); }
     const t = tape();
     console.log("tape      ", t);

@@ -159,6 +159,9 @@ def verify_bilingual_nlp() -> tuple[str, bool, str]:
     )
 
 
+STAR_CHECK = "T1d star.py S5 embeds identically across all 55 entries"
+
+
 def verify_all(star_module=None) -> list[tuple[str, bool, str]]:
     """Run all five machine-checked theorems, classical-lemma replacements, and bilingual NLP."""
     results: list[tuple[str, bool, str]] = []

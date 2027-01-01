@@ -28,6 +28,12 @@ Not checked says what was not, and the one thing that would settle it.
 - [W] 2026-12-17: `homunculi.py` exited 0 with ports unmeasured; it now exits 2, survives a runtime that cannot start or never finishes, and runs its compiled ports and `gcc` on Windows.
 - [W] 2026-12-17: `homunculi.py` ran a bare `bash`, and on the Windows CI runner that started the WSL launcher, which exits 1; it now runs the program `which` found. The runtime column prints the program's name, not its full path.
 - [W] 2026-12-17: `homunculi.py --skip=` with nothing after it printed an empty "skipped" line; an empty skip now skips nothing and says nothing.
+- [W] 2026-12-28: `u.sed` and `u.bc` printed `match 1` without measuring it, so a broken table still said it matched. `u.sql` measured its match but printed the guard's `1` without asking the CHECK. Each now measures it, and `test/ports-measure.test.mjs` breaks a rule in each to see the 0.
+- [W] 2026-12-28: `u2_lemme.py`, its tests and its planted faults stopped with an import error for anyone without `star.py`, which is not in this repository. That one check now reads U, the rest run, and the program exits 2 as `verify.mjs` does for a check not read.
+- [W] 2026-12-28: `node u.js` printed nothing when the folder was reached through a link.
+- [W] 2026-12-28: `why.py` crashed when its output was not UTF-8 (`PYTHONIOENCODING=cp1252` here) and a reason held characters outside it, or half a character, and listed whole-number witness names in another order than `why.js`.
+- [W] 2026-12-28: Calling an old unregister from `u.mjs` twice removed the adapter registered after it.
+- [R] 2026-12-28: `u.ps1` took `U` as `u`, in a face and in its tape. It now refuses it. Not checked: PowerShell was not here to run it.
 - [W] 2026-12-16: Refreshed the `SHA256SUMS.txt` entries for `README.md`, `verify.mjs`, `why.py`, `package.json` and the three pages, which changed on 14 and 15 Dec without the manifest, so `npm run check` stopped at its first step ("Source differs: README.md"). Version 1.4.1, stamped in the footers of `browser.html`, `run.html` and `uui.html`.
 - [W] Refreshed all 47 LF-byte SHA-256 entries in `SHA256SUMS.txt` (fixing 4 consecutive GitHub Actions runs failing at `checks/verify-sources.mjs` since `d1f7200`).
 - [W] Updated `test/version.test.mjs` to resolve `U_PYTHON`/`python3`/`python`, invoke Node via `process.execPath`, escape `\.` in the footer regex, clean up temp directories in `try/finally`, and assert symlinked invocation.

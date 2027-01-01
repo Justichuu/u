@@ -10,7 +10,7 @@ function Get-U([string]$Why = "") {
 }
 
 function Assert-Face([string]$V) {
-    if ($V -ne "1" -and $V -ne "0" -and $V -ne "u") {
+    if ($V -cne "1" -and $V -cne "0" -and $V -cne "u") {   # -cne: "U" is not u
         throw "expected 1, 0 or u as a string"
     }
     return $V
@@ -49,6 +49,6 @@ $Tape += $Guard
 
 Write-Output "tape       $Tape"
 Write-Output "known      $Known"
-Write-Output ("match      " + ($(if ($Tape -eq $Known) { "1" } else { "0" })))
+Write-Output ("match      " + ($(if ($Tape -ceq $Known) { "1" } else { "0" })))
 Write-Output ("all is     " + (Invoke-UOr "u" (Invoke-UNot "u")))
 Write-Output ("and isn't  " + (Invoke-UAnd "u" (Invoke-UNot "u")))
